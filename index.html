@@ -14,6 +14,7 @@
 :root[data-theme=forest]{color-scheme:light;--bg:#ecfaf0;--glow:#b5f0c8;--surf:#fff;--ink:#05301f;--mut:#416553;--line:#cdeAd6;--f1:#0c8f58;--f2:#043f2c;--b1:#f0ff7a;--b2:#5fe08a;--halo:#c9ff6e80;--snow1:#fff;--snow2:#cfeaff;--acc:#078a52;--sb:#7fd9a4;--sl:#046141;--k1:#0a8451;--k2:#046141;--warn:#a3231b}
 :root[data-theme=sunset]{color-scheme:light;--bg:#fff2ec;--glow:#ffc9b0;--surf:#fff;--ink:#3a0f35;--mut:#7a4b6b;--line:#f7d6cb;--f1:#e03a6d;--f2:#4d1478;--b1:#fff08a;--b2:#ff9142;--halo:#ffc65e8c;--snow1:#fff;--snow2:#c9e8ff;--acc:#d62f6b;--sb:#ffb27a;--sl:#b01f63;--k1:#d42c69;--k2:#8a1f8f;--warn:#a3231b}
 :root[data-theme=bold]{color-scheme:light;--bg:#fff;--glow:#fff;--surf:#fff;--ink:#000;--mut:#333;--line:#000;--f1:#1c1c1c;--f2:#000;--b1:#fff94d;--b2:#ffd000;--halo:#fff20066;--snow1:#fff;--snow2:#ddd;--acc:#000;--sb:#ffd000;--sl:#000;--k1:#000;--k2:#000;--warn:#b00000;--shadow:none}
+a,button,summary,select{touch-action:manipulation}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 420px at 50% -60px,var(--glow),transparent) no-repeat,var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
@@ -41,7 +42,7 @@ input:not([type=checkbox]){flex:1;font:inherit;padding:0 16px;height:48px;border
 #field{width:calc(100% - 32px);max-width:1068px;margin:0 auto;border-radius:28px;background:linear-gradient(170deg,var(--f1),var(--f2));color:var(--fink);overflow:hidden;position:relative;box-shadow:var(--shadow)}
 .g{position:absolute;left:0;right:0;border-top:1px dashed #ffffff2e;pointer-events:none}.g b{position:absolute;right:12px;top:-19px;font-size:13px;font-weight:500;color:#ffffffc7}
 #scroll{overflow-x:auto;padding:14px 0 12px;scrollbar-width:none}#scroll::-webkit-scrollbar,#saved::-webkit-scrollbar{display:none}
-#lane{position:relative;width:max-content;padding:26px 6px 0 calc(6px + var(--w))}#bars{display:flex;width:max-content;will-change:transform}
+#lane{position:relative;width:max-content;padding:26px 6px 0 calc(6px + var(--w))}#bars{display:flex;width:max-content}
 #now{position:absolute;left:calc(6px + var(--w));top:0;height:206px;border-left:2px solid #fff;pointer-events:none}#now b{position:absolute;left:-2px;top:-2px;font-size:13px;line-height:20px;background:#fff;color:#101430;border-radius:0 8px 8px 8px;padding:0 8px;font-weight:700}
 .h{width:var(--w);flex:none;text-align:center}
 .t{height:180px;display:flex;align-items:flex-end;justify-content:center}
@@ -57,7 +58,7 @@ input:not([type=checkbox]){flex:1;font:inherit;padding:0 16px;height:48px;border
 #more2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:20px}#more2 h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}#more2 strong{font-size:19px;letter-spacing:-.02em;line-height:1.3;display:block}
 #fell{display:flex;gap:28px}#fell div{font-size:14px;color:var(--mut)}#fell b{display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.15}#chgc.up strong{color:var(--acc)}
 footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.busy #tot,.busy #more2,.busy #when{opacity:.35}
-#tabs{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;width:min(460px,calc(100% - 32px));display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:26px;background:color-mix(in srgb,var(--surf) 82%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid var(--line);box-shadow:0 14px 40px #00000040}
+#tabs{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;width:min(460px,calc(100% - 32px));display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:26px;background:var(--surf);touch-action:manipulation;user-select:none;-webkit-user-select:none;border:1px solid var(--line);box-shadow:0 14px 40px #00000040}
 #tabs a{display:grid;justify-items:center;gap:1px;padding:7px 0 6px;border-radius:20px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:500}#tabs a[aria-current]{background:linear-gradient(135deg,var(--k1),var(--k2));color:#fff;font-weight:650}#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
 #cnav{display:flex;align-items:center;justify-content:space-between;margin:16px 0 12px}#cnav h2{margin:0;font-size:21px}#cnav button{width:48px;padding:0 0 3px;font-size:26px}#cnav button:disabled{opacity:.3}
 #grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#grid .w{text-align:center;font-size:13px;color:var(--mut);padding-bottom:2px}
@@ -133,7 +134,7 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <h2>How accurate is it?</h2><p>I tested day-ahead forecasts against three rain gauges in central Pennsylvania, from June 2024 to December 2026. On wet days this method missed by about <span data-us='¼"' data-si="6 mm">¼"</span> on average. That’s slightly better than the National Weather Service forecast alone, and about the same as NOAA’s blend.</p>
 <p>When it called for <span data-us='¾"' data-si="19 mm">¾"</span> or more in a day, 4 times out of 5 less rain fell than forecast. I haven’t tested it in other parts of the country.</p>
 <h2>Flood alerts</h2><p>Flood watches, warnings and advisories come from the National Weather Service. PuddlePacer can’t reach you while it’s closed, so keep your phone’s emergency alerts on.</p>
-<h2>Your privacy</h2><p>No account, ads or tracking. Your places and theme stay on this device. <a href="privacy.html">Privacy policy</a></p></section></main></div>
+<h2>Your privacy</h2><p>No account, ads or tracking. Your places and theme stay on this device. <a href="privacy.html">Privacy policy</a></p><p class="mut">Version <span id="ver"></span></p></section></main></div>
 <nav id="tabs" aria-label="Pages"><a href="#rain" data-p="rain"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10 20V8M15 20V4M20 20v-9"/></svg>Rain</a><a href="#week" data-p="week"><svg viewBox="0 0 24 24"><circle cx="16.5" cy="7.5" r="3"/><path d="M16.5 1.6v.9M22.4 7.5h-.9M20.7 3.3l-.7.7M7 20h9.5a4 4 0 0 0 .3-8 5.6 5.6 0 0 0-10.7-.6A4.4 4.4 0 0 0 7 20z"/></svg>14 days</a><a href="#calendar" data-p="calendar"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v4M16 3v4"/></svg>Calendar</a><a href="#options" data-p="options"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</a></nav>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div><h1 id="wt">Pick your color</h1><p class="mut">You can change it anytime in Settings.</p><div class="themes big"></div><button id="start" type="button">Continue</button></div></div>
 <script>
@@ -142,7 +143,8 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const where=()=>({'#calendar':'calendar','#options':'options','#week':'week'})[location.hash]||'rain';
+const VER=16;   // same number as in sw.js
+const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
 const amt=v=>si()?(v<.005?'0':mm(v))+' mm':v<.005?'0"':v.toFixed(2).replace(/^0/,'')+'"', num=v=>si()?(v<.005?'0':mm(v)):amt(v), nil=()=>si()?'0.0 mm':'0.0"';
@@ -461,7 +463,8 @@ function page(){const w=where();hold=true;cur=w;goal=pos[w]||0;for(const k in PA
   page.r=requestAnimationFrame(()=>page.t=setTimeout(()=>{if(w==='calendar')calendar();else if(w==='week')week();else if(data&&hrs.length&&w==='rain')storm();scrollTo(0,pos[w]||0);hold=false}))}
 addEventListener('scroll',()=>{if(!hold&&cur&&goal<=scrollY+1)pos[cur]=scrollY},{passive:true});
 const keepPlace=()=>{save('rain.pos',pos);save('rain.page',cur)};addEventListener('pagehide',keepPlace);
-document.querySelectorAll('#tabs a').forEach(a=>a.onclick=e=>{if(a.dataset.p===cur)e.preventDefault();else if(cur)pos[cur]=scrollY});addEventListener('hashchange',page);
+function show(p){if(p===cur)return;if(cur)pos[cur]=scrollY;view=p;if(p!=='rain'&&!window.history.state?.away)window.history.pushState({away:1},'');page()}   // one history entry at most, so Back returns to Rain
+document.querySelectorAll('#tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.p)});addEventListener('popstate',()=>show(fromHash()||'rain'));
 
 /* ---------- install ---------- */
 const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -469,11 +472,12 @@ let ask=null;const phone=ios||/Android/.test(navigator.userAgent);if(!installed&
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{$('inst').hidden=true});
 $('install').onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();return}$('how').hidden=false;$('how').textContent=ios?'On iPhone or iPad: tap the Share button, scroll down, then tap “Add to Home Screen”. If you don’t see it, open this page in Safari.':'Open the browser menu (⋮), then tap “Install app” or “Add to Home screen”.'};
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-chips();const old=load('rain.data',null);if(old?.place?.name===place.name){data=old;draw()}
-if(!location.hash){const w=load('rain.page',null);if(w==='calendar'||w==='options'||w==='week')window.history.replaceState(null,'','#'+w)}
+$('ver').textContent=VER;chips();const old=load('rain.data',null);if(old?.place?.name===place.name){data=old;draw()}
+view=fromHash()||(PAGES[load('rain.page',null)]?load('rain.page',null):'rain');if(location.hash)window.history.replaceState(window.history.state,'',location.pathname);
 page();refresh();setInterval(refresh,5*6e4);
 setInterval(()=>{if(Math.floor(Date.now()/HR)*HR!==shown)draw();else drift()},1000);setInterval(numbers,15000);
 let vw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==vw){vw=innerWidth;draw()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)keepPlace();else{draw();if(!data||Date.now()-data.at>6e4)refresh()}});
+let looked=Date.now();async function newer(){if(Date.now()-looked<5*6e4||!location.protocol.startsWith('http'))return;looked=Date.now();try{const m=(await get('./',{text:1,cache:'no-cache'})).match(/const VER=(\d+)/);if(m&&+m[1]>VER){keepPlace();location.reload()}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keepPlace();else{newer();draw();if(!data||Date.now()-data.at>6e4)refresh()}});
 }
 </script></body></html>
