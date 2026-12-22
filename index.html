@@ -32,8 +32,9 @@ button{font:600 15px Geist,system-ui,sans-serif;height:48px;padding:0 18px;borde
 form{display:flex;gap:8px;margin:16px 0 10px}
 input:not([type=checkbox]){flex:1;font:inherit;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink)}input::placeholder{color:var(--mut);opacity:1}
 #gps{width:48px;padding:0;display:grid;place-items:center;background:var(--surf);border:1px solid var(--line);color:var(--acc)}#gps svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#saved{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}#saved button{flex:none;height:44px;padding:0 16px;border-radius:99px;background:var(--surf);border:1px solid var(--line);color:var(--ink);font-weight:500}
+#saved{display:flex;flex-wrap:wrap;gap:8px;overflow:hidden;padding:2px 1px 8px;scrollbar-width:none}#saved button{flex:0 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:44px;padding:0 16px;border-radius:99px;background:var(--surf);border:1px solid var(--line);color:var(--ink);font-weight:500}
 #saved button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:650}
+@media(max-width:560px){#saved{gap:6px}#saved button{padding:0 10px;font-size:14px}#saved span:not(.need){display:none}}
 #when{margin-top:8px;font-size:23px;font-weight:650;letter-spacing:-.02em;line-height:1.22;text-wrap:balance}#wsub{margin:3px 0 14px;font-size:16px;color:var(--mut)}
 #storm{padding:12px 14px 8px;margin-bottom:14px}#skey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}#skey span{display:flex;align-items:center;gap:6px}#skey i{width:11px;height:11px;border-radius:3px;background:var(--sb)}#skey .ln{height:3px;width:16px;background:var(--sl)}#skey .al{border-radius:50%;background:#ff8a2b}
 #splot{display:block;width:100%;height:196px;overflow:visible}#splot text{font:500 13px Geist,system-ui,sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}#splot .m{fill:var(--mut);font-weight:400}#splot .v{font-size:12px;fill:var(--mut);font-weight:400}#splot .big{font-weight:700;font-size:14px}#splot text{paint-order:stroke;stroke:var(--surf);stroke-width:3.5px;stroke-linejoin:round}#splot .gl,#splot .dl{stroke:color-mix(in srgb,var(--mut) 30%,transparent)}#splot .gl{stroke-dasharray:4 4}#splot .base{stroke:var(--mut);opacity:.6}#splot .bar{fill:var(--sb)}#splot .run{fill:none;stroke:var(--sl);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}#splot .hit{fill:transparent;cursor:pointer}#splot .hit:focus-visible{outline:none;stroke:#ffb020;stroke-width:2}
@@ -145,7 +146,7 @@ const where=()=>({'#calendar':'calendar','#options':'options','#week':'week'})[l
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
 const amt=v=>si()?(v<.005?'0':mm(v))+' mm':v<.005?'0"':v.toFixed(2).replace(/^0/,'')+'"', num=v=>si()?(v<.005?'0':mm(v)):amt(v), nil=()=>si()?'0.0 mm':'0.0"';
 const deg=f=>Math.round(si()?(f-32)/1.8:f)+'°', far=mi=>{const n=Math.max(1,Math.round(si()?mi*1.609:mi));return n+(si()?' km':n===1?' mile':' miles')}, wind=t=>si()?t.replace(/\d+/g,x=>Math.round(x*1.609)).replace('mph','km/h'):t;
-let place=load('rain.place',HOME), saved=load('rain.saved',[HOME]), data=null, shown=null, seq=0;
+let place=load('rain.place',HOME), KEEP=4,saved=load('rain.saved',[HOME]).slice(0,KEEP),undo=null, data=null, shown=null, seq=0;
 
 async function get(url,opt={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
   try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok){const e=Error('HTTP '+r.status);e.status=r.status;throw e}return opt.text?await r.text():await r.json()}finally{clearTimeout(t)}}
@@ -424,14 +425,17 @@ $('grid').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;c
 function month(n){const[y,m]=mon.split('-').map(Number),d=new Date(y,m-1+n,1);mon=d.getFullYear()+'-'+P2(d.getMonth()+1);calendar()}
 $('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
 function warn(t){$('warn').hidden=!t;$('warn').textContent=t||''}
-function chips(){$('saved').style.display=saved.length>1?'':'none';$('saved').replaceChildren(...saved.map(p=>{const b=document.createElement('button');b.textContent=p.name;b.setAttribute('aria-pressed',p.name===place.name);b.onclick=()=>go(p);return b}))}
+function chips(){const box=$('saved'),had=[...box.children].map(b=>b.title),city=p=>p.name.replace(/, [A-Z]{2}$/,'');box.style.display=saved.length>1?'':'none';
+  box.replaceChildren(...saved.map(p=>{const b=document.createElement('button'),c=city(p),st=document.createElement('span');b.type='button';b.title=p.name;b.setAttribute('aria-label',p.name);st.textContent=p.name.slice(c.length);if(saved.filter(q=>city(q)===c).length>1)st.className='need';b.append(c,st);b.setAttribute('aria-pressed',p.name===place.name);b.onclick=()=>go(p);return b}));
+  if(had.length>1&&!had.includes(saved[0].name)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const b of box.children)b.animate([{transform:`translateX(${-box.firstChild.offsetWidth-8}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}
 
 async function refresh(){const my=++seq,p=place;try{const d=await fetchAll(p);if(my!==seq)return;if(!d.nb&&data?.nb&&data.place.name===d.place.name&&Date.now()-data.nb.run<8*HR){d.nb=data.nb;d.src=data.src}if(!d.al&&data?.al&&data.place.name===d.place.name)d.al=data.al;data=d;save('rain.data',d);document.body.classList.remove('busy');warn('');draw();settle();record();fetchFell();if(where()==='week')week();
     if(!d.nb)warn('Hourly timing didn’t load, so totals are split evenly across hours. Retrying soon.')}
-  catch(e){if(my!==seq)return;document.body.classList.remove('busy');$('wload').textContent='Couldn’t load the 14-day forecast. It will retry in 5 minutes.';if(data&&data.place.name!==p.name){const n=p.name;place=data.place;save('rain.place',place);chips();draw();warn(e.status===404?`The National Weather Service has no forecast for ${n}. US locations only.`:`Couldn’t load ${n}. Still showing ${place.name}.`)}
+  catch(e){if(my!==seq)return;document.body.classList.remove('busy');$('wload').textContent='Couldn’t load the 14-day forecast. It will retry in 5 minutes.';if(data&&data.place.name!==p.name){const n=p.name;place=data.place;save('rain.place',place);if(undo){saved=undo;undo=null;save('rain.saved',saved)}chips();draw();warn(e.status===404?`The National Weather Service has no forecast for ${n}. US locations only.`:`Couldn’t load ${n}. Still showing ${place.name}.`)}
     else if(data){draw();warn('Couldn’t update. Showing the forecast from '+new Date(data.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+'.')}
     else{$('status').textContent='';warn(e.status===404?'The National Weather Service has no forecast for that spot. US locations only.':'Couldn’t load the forecast. Check your connection. It will retry in 5 minutes.')}}}
-function go(p){place=p;save('rain.place',p);saved=[p,...saved.filter(s=>s.name!==p.name)].slice(0,6);save('rain.saved',saved);chips();
+function go(p){undo=saved;place=p;save('rain.place',p);saved=[p,...saved.filter(s=>s.name!==p.name)].slice(0,KEEP);   // newest first; the oldest drops off
+  save('rain.saved',saved);chips();
   if(!data)$('place').textContent=p.name;document.body.classList.add('busy');$('status').textContent=`Loading ${p.name}…`;warn('');refresh()}
 
 $('f').onsubmit=async e=>{e.preventDefault();const q=$('q').value;if(!q.trim())return;warn('');try{const p=await find(q);$('q').value='';$('q').blur();go(p)}
