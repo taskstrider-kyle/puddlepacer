@@ -31,7 +31,7 @@ input:not([type=checkbox]){flex:1;font:inherit;padding:0 16px;height:48px;border
 #saved{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}#saved button{flex:none;height:44px;padding:0 16px;border-radius:99px;background:var(--surf);border:1px solid var(--line);color:var(--ink);font-weight:500}
 #saved button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:650}
 #when{margin-top:8px;font-size:23px;font-weight:650;letter-spacing:-.02em;line-height:1.22;text-wrap:balance}#wsub{margin:3px 0 14px;font-size:16px;color:var(--mut)}
-#field{max-width:1068px;margin:0 16px;border-radius:28px;background:linear-gradient(170deg,var(--f1),var(--f2));color:var(--fink);overflow:hidden;position:relative;box-shadow:var(--shadow)}
+#field{width:calc(100% - 32px);max-width:1068px;margin:0 auto;border-radius:28px;background:linear-gradient(170deg,var(--f1),var(--f2));color:var(--fink);overflow:hidden;position:relative;box-shadow:var(--shadow)}
 .g{position:absolute;left:0;right:0;border-top:1px dashed #ffffff2e;pointer-events:none}.g b{position:absolute;right:12px;top:-19px;font-size:13px;font-weight:500;color:#ffffffc7}
 #scroll{overflow-x:auto;padding:14px 0 12px;scrollbar-width:none}#scroll::-webkit-scrollbar,#saved::-webkit-scrollbar{display:none}
 #lane{position:relative;width:max-content;padding:26px 6px 0 calc(6px + var(--w))}#bars{display:flex;width:max-content;will-change:transform}
@@ -129,7 +129,8 @@ const part=(run,a,b)=>get(run.url,{text:1,headers:{Range:`bytes=${a}-${Math.min(
 async function bulletin(run,id){let lo=0,hi=run.size;            // file is in station-ID order: narrow down, then read
   for(let r=0;r<6&&hi-lo>9e4;r++){const step=(hi-lo)/13,at=Array.from({length:12},(_,i)=>Math.floor(lo+step*(i+1)));
     const ids=await Promise.all(at.map(a=>part(run,a,a+7000).then(t=>t.slice(t.indexOf('\n')+1).match(HEAD)?.[1])));
-    let nl=lo,nh=hi;ids.forEach((x,i)=>{if(x&&x<=id)nl=Math.max(nl,at[i])});for(let i=11;i>=0;i--)if(ids[i]&&ids[i]>id)nh=Math.min(nh,at[i]+7000);
+    let nl=lo,nh=hi,top='';for(let i=0;i<12;i++){if(!ids[i])continue;if(ids[i]<top){nh=Math.min(nh,at[i]+7000);ids.fill(null,i);break}top=ids[i]}   // extra stations tacked on the end start the alphabet over: ignore them
+    ids.forEach((x,i)=>{if(x&&x<=id)nl=Math.max(nl,at[i])});for(let i=11;i>=0;i--)if(ids[i]&&ids[i]>id)nh=Math.min(nh,at[i]+7000);
     if(nh<=nl||(nl===lo&&nh===hi))break;lo=nl;hi=nh}
   if(hi-lo>4e5)return null;
   const t=await part(run,lo,hi+7000),i=t.search(new RegExp('^\\s*'+id.replace(/\W/g,'')+'\\s+NBM\\s','m'));if(i<0)return null;
