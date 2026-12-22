@@ -25,6 +25,10 @@ button{font:600 15px Geist,system-ui,sans-serif;height:48px;padding:0 18px;borde
 .card{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
 #alert{line-height:1.25;display:flex;gap:10px;align-items:center;background:linear-gradient(100deg,#ffc53d,#ff7d45);color:#241000;font-weight:700;border-radius:18px;padding:12px 14px;margin-bottom:16px;box-shadow:0 10px 28px #ff8a3d47}
 #alert::before{content:"!";flex:none;width:24px;height:24px;border-radius:50%;background:#241000;color:#ffc53d;display:grid;place-items:center;font-weight:800}
+.fl{border-radius:18px;margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}.fl summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:56px}.fl summary::-webkit-details-marker{display:none}.fl summary::after{content:"";flex:none;width:10px;height:10px;border:solid;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}.fl[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.ft{flex:1;display:grid;line-height:1.3}.ft b{font-size:19px;letter-spacing:-.02em}.fw{font-weight:600}.fm{font-size:15px}.fb{padding:2px 16px 14px;font-size:15px;white-space:pre-line}.fb p{margin-top:10px;max-width:70ch}.fb .fs{font-size:14px}
+.watch{background:#ffd84a;color:#211800}.adv{background:#ffe9a3;color:#211800}.warning{background:linear-gradient(120deg,#c8102e,#8f0a3c);color:#fff}
+#hwin{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.3;margin-bottom:8px}#hrow{display:flex;justify-content:space-between}#hrow div{font-size:14px;color:var(--mut)}#hrow div+div{text-align:right}#hrow b{display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15;color:var(--ink)}#htrack{height:12px;border-radius:99px;margin:10px 0;background:color-mix(in srgb,var(--sb) 28%,transparent);overflow:hidden}#hbar{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sb),var(--sl))}
 form{display:flex;gap:8px;margin:16px 0 10px}
 input:not([type=checkbox]){flex:1;font:inherit;padding:0 16px;height:48px;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink)}input::placeholder{color:var(--mut);opacity:1}
 #gps{width:48px;padding:0;display:grid;place-items:center;background:var(--surf);border:1px solid var(--line);color:var(--acc)}#gps svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -70,21 +74,21 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 .themes span{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:58px;padding-bottom:8px;margin-bottom:7px}.themes i{width:7px;border-radius:4px 4px 1px 1px}
 #welcome{position:fixed;inset:0;z-index:9;background:radial-gradient(120% 420px at 50% -60px,var(--glow),transparent) no-repeat,var(--bg);overflow:auto;display:grid;align-items:center}#welcome>div{width:100%;max-width:440px;margin:auto;padding:24px 16px}
 .big{grid-template-columns:1fr;gap:10px;margin:20px 0}.big button{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:16px;padding:0;text-align:left;font-size:19px;font-weight:600}.big span{height:72px;margin:0;gap:4px;padding-bottom:12px}.big i{width:10px;border-radius:5px 5px 2px 2px}#start{width:100%;height:56px;font-size:17px}
-@media(max-height:500px) and (orientation:landscape){#home header{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-top:8px}#home h1{font-size:24px}form{grid-column:2;grid-row:1/3;margin:0 0 8px}#warn,#when{grid-column:1/3}#alert{grid-column:1/3;margin-bottom:6px;padding:4px 12px}#saved,#wsub,#stormw{display:none}#when{font-size:16px;margin-bottom:6px}.t{height:130px}#now{height:156px}.g.half{top:100px!important}#lane{padding-top:26px}#scroll{padding:6px 0 4px}.g.full{display:none}#tabs{bottom:6px;padding:3px}#tabs a{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px;padding:3px 0}body{padding-bottom:64px}}
+@media(max-height:500px) and (orientation:landscape){#home header{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-top:8px}#home h1{font-size:24px}form{grid-column:2;grid-row:1/3;margin:0 0 8px}#warn,#fbad,#when,#floods{grid-column:1/3}#alert{grid-column:1/3;margin-bottom:6px;padding:4px 12px}#saved,#wsub,#stormw{display:none}#when{font-size:16px;margin-bottom:6px}.t{height:130px}#now{height:156px}.g.half{top:100px!important}#lane{padding-top:26px}#scroll{padding:6px 0 4px}.g.full{display:none}#tabs{bottom:6px;padding:3px}#tabs a{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px;padding:3px 0}body{padding-bottom:64px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div id="home"><header><p id="alert" role="status" hidden></p><h1 id="place">Rain</h1><p class="mut" id="status">Loading forecast…</p><p class="warn" id="warn" role="alert" hidden></p>
+<div id="home"><header><div id="floods" role="status"></div><p id="alert" role="status" hidden></p><h1 id="place">Rain</h1><p class="mut" id="status">Loading forecast…</p><p class="warn" id="warn" role="alert" hidden></p><p class="warn" id="fbad" role="status" hidden>Couldn’t check for flood warnings. See <a href="https://www.weather.gov">weather.gov</a>.</p>
 <form id="f"><input id="q" aria-label="Location" placeholder="ZIP or City, ST" autocomplete="off" enterkeyhint="search"><button>Search</button><button type="button" id="gps" aria-label="Use my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></form>
 <div id="saved"></div><p id="when" role="status"></p><p id="wsub"></p></header>
 <main><section id="stormw" hidden><div class="card" id="storm"><div id="skey"><span><i></i>Each 6 hours</span><span><i class="ln"></i>Running total</span><span id="skal"><i class="al"></i>Your alert</span></div><svg id="splot" role="group"></svg></div></section><div id="field"><div class="g full" style="top:47px"><b>1"</b></div><div class="g half" style="top:134px"><b>.50"</b></div><div id="scroll" tabindex="0" aria-label="Hourly rain, swipe for later hours"><div id="lane"><div id="bars"></div><div id="now"><b>Now</b></div></div></div></div>
 <section><h2>Total rain expected in the next</h2><div id="tot"></div><p id="later"></p>
-<div id="more2"><div class="card" id="fellc" hidden><h3>Already fell</h3><div id="fell"></div><p class="mut" id="fellt"></p></div><div class="card" id="chgc" hidden><h3>Forecast change</h3><strong id="chg"></strong><p class="mut" id="chgt"></p></div></div></section></main>
-<footer class="mut"><p id="key"></p><p id="src"></p><p>Forecast only. Actual rain can differ, especially in thunderstorms.</p></footer></div>
+<div id="more2"><div class="card" id="highc" hidden><h3>How high could it go?</h3><p id="hwin"></p><div id="hrow"><div><b id="hmid"></b>Forecast</div><div><b id="hhi"></b>High end</div></div><div id="htrack"><i id="hbar"></i></div><p class="mut" id="hsub"></p></div><div class="card" id="fellc" hidden><h3>Already fell</h3><div id="fell"></div><p class="mut" id="fellt"></p></div><div class="card" id="chgc" hidden><h3>Forecast change</h3><strong id="chg"></strong><p class="mut" id="chgt"></p></div></div></section></main>
+<footer class="mut"><p id="fnone"></p><p id="key"></p><p id="src"></p><p>Forecast only. Actual rain can differ, especially in thunderstorms.</p></footer></div>
 <div id="calendar" hidden><header><h1 tabindex="-1">Rain calendar</h1><p class="mut" id="cplace"></p></header>
 <main><section><div id="cnav"><button id="prev" type="button" aria-label="Previous month">‹</button><h2 id="cmon"></h2><button id="next" type="button" aria-label="Next month">›</button></div>
 <div id="grid"></div><p id="ctot"></p><div class="card" id="dayc"><strong id="dh"></strong><p id="db"></p></div><p class="warn" id="cwarn" role="alert" hidden></p>
 <p class="mut"><span class="key kf"></span> Dashed days are forecast. <span id="cend"></span></p><p class="mut">A dash means there’s no number for that day yet.</p>
-<p class="mut">Past days are estimates for this spot, not a gauge reading. Each covers the 24 hours ending about 7 AM Eastern that day, so evening rain can show up on the next day.</p></section></main></div>
+<p class="mut">Past days are estimates for this spot, not a gauge reading. Each covers 24 hours starting about 7 AM Eastern that day.</p></section></main></div>
 <div id="settings" hidden><header><h1 tabindex="-1">Settings</h1></header>
 <main><section><h2>Rain alert</h2><p>Warn me when this much rain is expected:</p>
 <div id="af" class="card"><label><span>Inches</span><span class="step"><button type="button" id="less" aria-label="Less">−</button><output id="aamt"></output><button type="button" id="more" aria-label="More">+</button></span></label>
@@ -93,8 +97,10 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <p class="mut">The alert shows at the top of the Rain page. It can’t notify you while the app is closed yet.</p>
 <h2>Color theme</h2><div class="themes"></div>
 <div id="inst" hidden><h2>Put it on your home screen</h2><button id="install" type="button">Install app</button><p id="how" role="status" hidden></p></div>
-<h2>Where the numbers come from</h2><p>Rain totals are National Weather Service forecasts. Hourly timing is from NOAA’s National Blend of Models. Past days are PRISM estimates from the PRISM Climate Group at Oregon State University, delivered by the Applied Climate Information System. PuddlePacer isn’t run or endorsed by any of them.</p>
-<p>These are forecasts, not measurements. For watches and warnings, go to <a href="https://www.weather.gov">weather.gov</a>.</p>
+<h2>Where the numbers come from</h2><p>Rain totals average two forecasts: the National Weather Service’s for your exact spot, and NOAA’s National Blend of Models at the closest airport. If no airport is within 25 miles, it’s the National Weather Service alone. Hourly timing and the high end are from NOAA’s blend. Past days are PRISM estimates from the PRISM Climate Group at Oregon State University, delivered by the Applied Climate Information System. PuddlePacer isn’t run or endorsed by any of them.</p>
+<h2>How accurate is it?</h2><p>We tested day-ahead forecasts against three rain gauges in central Pennsylvania, from June 2024 to December 2026. On wet days this method missed by about ¼" on average. That’s slightly better than the National Weather Service forecast alone, and about the same as NOAA’s blend.</p>
+<p>When it called for ¾" or more in a day, 4 times out of 5 less rain fell than forecast. It hasn’t been tested in other parts of the country.</p>
+<h2>Flood alerts</h2><p>Flood watches, warnings and advisories come from the National Weather Service. PuddlePacer can’t reach you while it’s closed, so keep your phone’s emergency alerts on.</p>
 <h2>Your privacy</h2><p>No account, ads or tracking. Your places and theme stay on this device. <a href="privacy.html">Privacy policy</a></p></section></main></div>
 <nav id="tabs" aria-label="Pages"><a href="#rain" data-p="rain"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10 20V8M15 20V4M20 20v-9"/></svg>Rain</a><a href="#calendar" data-p="calendar"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v4M16 3v4"/></svg>Calendar</a><a href="#options" data-p="options"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</a></nav>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div><h1 id="wt">Pick your color</h1><p class="mut">You can change it anytime in Settings.</p><div class="themes big"></div><button id="start" type="button">Continue</button></div></div>
@@ -125,27 +131,47 @@ function blocks(series,k){return(series?.values||[]).map(v=>{const[s,d]=v.validT
 
 /* ---------- NOAA National Blend of Models: hour-by-hour amounts at a station ---------- */
 const HEAD=/^\s*(\S+)\s+NBM\s.*?NBH GUIDANCE\s+(\d+)\/(\d+)\/(\d+)\s+(\d\d)00 UTC/m;
-async function latestRun(){for(let b=0;b<7;b++){const d=new Date(Date.now()-b*HR),day=d.toISOString().slice(0,10).replace(/-/g,''),h=String(d.getUTCHours()).padStart(2,'0');
-  const x=await get(NBM+'?list-type=2&prefix=blend.'+day+'/'+h+'/text/blend_nbhtx',{text:1}),k=x.match(/<Key>([^<]+)<\/Key>/),s=x.match(/<Size>(\d+)<\/Size>/);
-  if(k&&+s?.[1]>1e6)return{url:NBM+k[1],size:+s[1]}}throw Error('no run')}
-const part=(run,a,b)=>get(run.url,{text:1,headers:{Range:`bytes=${a}-${Math.min(b,run.size)-1}`}});
-async function bulletin(run,id){let lo=0,hi=run.size;            // file is in station-ID order: narrow down, then read
+const NB={};   // newest file of each kind: nbh = hour by hour, nbs = 6-hour totals, nbp = low to high range
+async function runs(){const got={};for(let b=0;b<14&&!(got.nbh&&got.nbp);b++){const d=new Date(Date.now()-b*HR),day=d.toISOString().slice(0,10).replace(/-/g,''),H=d.getUTCHours(),h=String(H).padStart(2,'0'),wide=H%6===1;
+  if(got.nbh?!wide:b>6&&!wide)continue;
+  const x=await get(NBM+'?list-type=2&prefix=blend.'+day+'/'+h+'/text/blend_nb',{text:1}),f={};
+  for(const m of x.matchAll(/<Key>([^<]*blend_(nb[hsp])tx[^<]*)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>/g))if(+m[3]>1e6)f[m[2]]={url:NBM+m[1],size:+m[3],kind:m[2]};
+  if(!got.nbh&&f.nbh&&b<7){got.nbh=f.nbh;got.nbs=f.nbs}if(!got.nbp&&f.nbp)got.nbp=f.nbp}
+  if(!got.nbh)throw Error('no run');return got}
+const part=(run,a,b)=>get(run.url,{text:1,headers:{Range:`bytes=${Math.max(0,a)}-${Math.min(b,run.size)-1}`}}),ANY=/^\s*(\S+)\s+NBM\s.*?GUIDANCE/m;
+async function bulletin(run,id){id=id.replace(/\W/g,'');const memo=NB[run.kind+id];if(memo?.url===run.url)return memo.text;
+  const me=new RegExp('^\\s*'+id+'\\s+NBM\\s','m'),spots=load('rain.spots',{}),key=run.kind+id;
+  const cut=(t,at)=>{const i=t.search(me);if(i<0)return null;spots[key]=at+i;save('rain.spots',spots);t=t.slice(i);const h=t.match(ANY)[0].length,n=t.slice(h).search(ANY);t=n>0?t.slice(0,h+n):t;NB[key]={url:run.url,text:t};return t};
+  if(spots[key]!=null){const at=Math.max(0,spots[key]-9000),t=cut(await part(run,at,at+25000),at);if(t)return t}   // a station barely moves from one file to the next
+  let lo=0,hi=run.size;                                       // otherwise search: the file is in station-ID order
   for(let r=0;r<6&&hi-lo>9e4;r++){const step=(hi-lo)/13,at=Array.from({length:12},(_,i)=>Math.floor(lo+step*(i+1)));
-    const ids=await Promise.all(at.map(a=>part(run,a,a+7000).then(t=>t.slice(t.indexOf('\n')+1).match(HEAD)?.[1])));
-    let nl=lo,nh=hi,top='';for(let i=0;i<12;i++){if(!ids[i])continue;if(ids[i]<top){nh=Math.min(nh,at[i]+7000);ids.fill(null,i);break}top=ids[i]}   // extra stations tacked on the end start the alphabet over: ignore them
-    ids.forEach((x,i)=>{if(x&&x<=id)nl=Math.max(nl,at[i])});for(let i=11;i>=0;i--)if(ids[i]&&ids[i]>id)nh=Math.min(nh,at[i]+7000);
+    const ids=await Promise.all(at.map(a=>part(run,a,a+8000).then(t=>t.slice(t.indexOf('\n')+1).match(ANY)?.[1])));
+    let nl=lo,nh=hi,top='';for(let i=0;i<12;i++){if(!ids[i])continue;if(ids[i]<top){nh=Math.min(nh,at[i]+8000);ids.fill(null,i);break}top=ids[i]}   // extra stations tacked on the end start the alphabet over: ignore them
+    ids.forEach((x,i)=>{if(x&&x<=id)nl=Math.max(nl,at[i])});for(let i=11;i>=0;i--)if(ids[i]&&ids[i]>id)nh=Math.min(nh,at[i]+8000);
     if(nh<=nl||(nl===lo&&nh===hi))break;lo=nl;hi=nh}
   if(hi-lo>4e5)return null;
-  const t=await part(run,lo,hi+7000),i=t.search(new RegExp('^\\s*'+id.replace(/\W/g,'')+'\\s+NBM\\s','m'));if(i<0)return null;
-  return parse(t.slice(i))}
-function parse(t){const m=t.match(HEAD);if(!m)return null;const next=t.slice(m[0].length+m.index).search(HEAD);if(next>0)t=t.slice(0,m.index+m[0].length+next);
+  return cut(await part(run,lo,hi+8000),lo)}
+/* a row's numbers, each matched to the forecast hour printed above it */
+function under(t,name){const row=k=>t.split('\n').find(l=>l.startsWith(' '+k+' '))||'',nums=(l,from)=>[...l.slice(from).matchAll(/-?\d+/g)].map(m=>[from+m.index+m[0].length,+m[0]]),
+  m=t.match(/GUIDANCE\s+(\d+)\/(\d+)\/(\d+)\s+(\d\d)00 UTC/);if(!m)return[];const run=Date.UTC(+m[3],m[1]-1,+m[2],+m[4]),cols=new Map(nums(row('FHR'),5));
+  return nums(row(name),name.length+1).filter(([c,v])=>cols.has(c)&&v>=0).map(([c,v])=>({end:run+cols.get(c)*HR,v:v/100}))}
+function parse(t){const m=t?.match(HEAD);if(!m)return null;
   const run=Date.UTC(+m[4],m[2]-1,+m[3],+m[5]);
   const row=k=>{const l=t.match(new RegExp('^\\s*'+k+' (.*)$','m'));return l?l[0].replace(/\s+$/,'').slice(-75).match(/.{3}/g).map(Number):null};
   const q=row('Q01'),s=row('PSN');if(!q||q.length<25||q.some(isNaN))return null;
   return{run,hours:q.map((v,i)=>({t:run+i*HR,q:v<0?0:v/100,snow:(s?.[i]||0)>=50}))}}
 const miles=(a,b,c,d)=>Math.hypot((a-c)*69,(b-d)*69*Math.cos(a*Math.PI/180));
 
-/* ---------- combine: NWS total for the spot, NOAA model for which hour it falls in ---------- */
+/* ---------- amounts: the average of the NWS forecast for the spot and the NOAA blend at the closest airport ----------
+   Checked against three central PA rain gauges, June 2024 to Dec 2026: the average had a smaller error than the NWS forecast alone. */
+const NEAR=25;
+function average(bl,six){const B=6*HR;let out=bl.map(b=>({...b}));
+  for(const b of out)if(b.n>6&&b.n%6===0){const w=six.filter(q=>q.end-B>=b.s&&q.end<=b.s+b.n*HR);if(w.length===b.n/6)b.v=(b.v+w.reduce((a,q)=>a+q.v,0))/2}
+  for(const q of six){const L=out.filter(b=>b.n<=6&&b.s>=q.end-B&&b.s+b.n*HR<=q.end);if(L.reduce((a,b)=>a+b.n,0)!==6)continue;
+    const w=L.reduce((a,b)=>a+b.v,0),t=(w+q.v)/2;for(const b of L)b.v=w>0?b.v*t/w:t*b.n/6}
+  return out}
+
+/* ---------- combine: the total for each block, and the NOAA hourly forecast for which hour it falls in ---------- */
 function combine(bl,snowBl,nb,from){const map=new Map((nb?.hours||[]).map(h=>[h.t,h])),out=[];
   for(let t=from;t<from+72*HR;t+=HR){const b=bl.find(b=>t>=b.s&&t<b.s+b.n*HR),h=map.get(t);let v,est=false,bs=t,be=t+HR;
     if(!b&&!h)break;
@@ -162,14 +188,33 @@ async function airports(p){ports??=get('airports.txt',{text:1}).then(t=>t.trim()
   return(await ports).map(s=>({id:s.id,name:s.name,d:miles(p.lat,p.lon,s.lat,s.lon)}))}
 const closest=L=>L.filter(s=>s.d<60).sort((a,b)=>a.d-b.d).slice(0,4);
 
-async function fetchAll(p){
-  const pt=(await get(`${NWS}/points/${p.lat.toFixed(4)},${p.lon.toFixed(4)}`)).properties;
-  const [grid,ap,run]=await Promise.all([get(pt.forecastGridData),airports(p).then(closest).catch(()=>[]),latestRun().catch(()=>null)]);
-  let nb=null,src=null;const attempt=async L=>{for(const s of L){nb=await bulletin(run,s.id).catch(()=>null);if(nb){src=s;break}}};
+async function fetchAll(p){const ll=p.lat.toFixed(4)+','+p.lon.toFixed(4);
+  const pt=(await get(`${NWS}/points/${ll}`)).properties;
+  const [grid,ap,run,al]=await Promise.all([get(pt.forecastGridData),airports(p).then(closest).catch(()=>[]),runs().catch(()=>null),get(`${NWS}/alerts/active?point=${ll}`).then(floods).catch(()=>null)]);
+  let nb=null,src=null;const attempt=async L=>{for(const s of L){nb=parse(await bulletin(run.nbh,s.id).catch(()=>null));if(nb){src=s;break}}};
   if(run){await attempt(ap);
     if(!nb){const st=await get(pt.observationStations+'?limit=30').catch(()=>null);   // backup: the weather stations NWS lists for this spot
       if(st)await attempt(closest(st.features.map(f=>({id:f.properties.stationIdentifier,name:f.properties.name,d:miles(p.lat,p.lon,f.geometry.coordinates[1],f.geometry.coordinates[0])}))))}}
-  return{place:p,tz:pt.timeZone,bl:blocks(grid.properties.quantitativePrecipitation,1/25.4),sn:blocks(grid.properties.snowfallAmount,1),nb,src,at:Date.now(),issued:Date.parse(grid.properties.updateTime)}}
+  let bl=blocks(grid.properties.quantitativePrecipitation,1/25.4),avg=false,hi=[];
+  if(src&&src.d<=NEAR){const [a,b]=await Promise.all([run.nbs&&bulletin(run.nbs,src.id).catch(()=>null),run.nbp&&bulletin(run.nbp,src.id).catch(()=>null)]);
+    const six=a?under(a,'Q06'):[];if(six.length>5){bl=average(bl,six);avg=true}
+    if(b){const mid=under(b,'Q24P5');hi=under(b,'Q24P9').map(x=>({end:x.end,hi:x.v,mid:mid.find(m=>m.end===x.end)?.v}))}}
+  return{place:p,tz:pt.timeZone,bl,avg,hi,al,alOk:!!al,sn:blocks(grid.properties.snowfallAmount,1),nb,src,at:Date.now(),issued:Date.parse(grid.properties.updateTime)}}
+
+/* ---------- flood watches and warnings, straight from the National Weather Service ---------- */
+const RANK=['Flash Flood Warning','Flood Warning','Flash Flood Statement','Flood Statement','Flood Advisory','Flash Flood Watch','Flood Watch'];
+function floods(j){return j.features.map(f=>f.properties).filter(a=>RANK.includes(a.event)&&a.status==='Actual'&&a.messageType!=='Cancel').map(a=>({e:a.event,a:Date.parse(a.onset||a.effective),z:Date.parse(a.ends||a.expires),x:!a.ends,d:a.description||'',i:a.instruction||'',by:a.senderName||'National Weather Service'}))
+  .sort((a,b)=>RANK.indexOf(a.e)-RANK.indexOf(b.e)||a.a-b.a)}
+function moment(t){const d=new Date(t),o={timeZone:data.tz};if(!d.getUTCMinutes())return clock(t);
+  return d.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'}).replace(/\s/g,'\u00a0')+(dkey(t)===dkey(Date.now())?'':' '+d.toLocaleDateString('en-US',{...o,weekday:'long'}))}
+function flood(){const now=Date.now(),L=(data.al||[]).filter(a=>a.z>now),key=JSON.stringify(L.map(a=>[a.e,a.a,a.z,a.d,a.a<=now]));
+  $('fnone').textContent=data.alOk&&!L.length?'No flood watches or warnings here right now.':'';$('fbad').hidden=data.alOk!==false;
+  if(flood.last===key)return;flood.last=key;const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  $('floods').replaceChildren(...L.map(a=>{const w=/Watch/.test(a.e),ad=/Advisory/.test(a.e),d=E('details','fl '+(w?'watch':ad?'adv':'warning')),s=E('summary'),t=E('span','ft');
+    t.append(E('b','',a.e),E('span','fw',(a.a<=now?'Now':moment(a.a))+' until '+moment(a.z)),E('span','fm',w?'Flooding is possible. Be ready.':ad?'Minor flooding is expected.':'Flooding is happening or about to. Act now.'));s.append(t);d.append(s);
+    const body=E('div','fb');for(const x of (a.d+'\n\n'+(a.i?'* WHAT TO DO...'+a.i:'')).split(/\n\s*\n/)){let y=x.replace(/^[-*]\s*https?:\S+\s*$/gm,'').replace(/\n(?!\s*-\s)/g,' ').replace(/^\s*\*\s*/,'').trim();if(!y)continue;const m=y.match(/^([A-Z][A-Z ,/]+)\.\.\.\s*([\s\S]*)$/),q=E('p');
+      if(m)q.append(E('b','',m[1][0]+m[1].slice(1).toLowerCase()),document.createElement('br'),m[2]);else q.textContent=y;body.append(q)}
+    body.append(E('p','fs','From '+a.by));d.append(body);return d}))}
 
 /* ---------- drawing ---------- */
 const amt=v=>v<.005?'0"':v.toFixed(2).replace(/^0/,'')+'"';
@@ -187,17 +232,18 @@ function draw(){if(!data)return;const now=Math.floor(Date.now()/HR)*HR,tz=data.t
   shown=now;drift();$('scroll').scrollLeft=keep;
   $('place').textContent=data.place.name;$('status').textContent='Updated '+f(data.at,{hour:'numeric',minute:'2-digit'})+' · NWS issued '+f(data.issued,{weekday:'short',hour:'numeric',minute:'2-digit'});
   const k=['Bar height never rescales: a full-height bar is 1" or more in an hour.'];if(hrs.some(h=>h.est))k.push('Striped bars: the total is forecast but the exact hour isn’t, so it’s split evenly.');if(hrs.some(h=>h.snow&&h.v>=.005))k.push('Different-colored bars: snow, shown as melted water.');$('key').textContent=k.join(' ');
-  $('src').textContent='Rain totals: National Weather Service, for this spot. '+(data.src?`Hourly timing: NOAA National Blend of Models at ${data.src.name}, ${Math.max(1,Math.round(data.src.d))} ${data.src.d<1.5?'mile':'miles'} away.`:'Hourly timing is unavailable right now.');
+  const ap=data.src&&`${data.src.name}, ${Math.max(1,Math.round(data.src.d))} ${data.src.d<1.5?'mile':'miles'} away`;$('src').textContent=!ap?'Rain totals: National Weather Service, for this spot. Hourly timing is unavailable right now.':data.avg?`Rain totals: the average of the National Weather Service forecast for this spot and NOAA’s National Blend of Models at ${ap}. Hourly timing: NOAA’s blend.`:`Rain totals: National Weather Service, for this spot. Hourly timing: NOAA’s National Blend of Models at ${ap}.`;
   numbers();if(where()==='calendar')calendar()}
 function numbers(){if(!data||!hrs.length)return;const f=(t,o)=>new Date(t).toLocaleString('en-US',{timeZone:data.tz,...o});
   $('tot').replaceChildren(...[4,6,8,12,24].map(n=>{const d=document.createElement('div'),b=document.createElement('b'),v=rolling(n);b.textContent=v==null?'–':amt(v);d.append(b,n+' hrs');if(v>=.005)d.className='wet';return d}));
   const end=hrs.at(-1).t+HR,all=rolling((end-Date.now())/HR-1e-6),day=rolling(24),ls=day==null?null:Math.max(0,all-day);
   $('later').textContent=ls==null?'':(ls<.005?'No more rain expected':`Another ${amt(ls)} expected`)+' after that, through '+f(end,{weekday:'long',hour:'numeric'})+'.'+(ls>=.005?' Swipe the bars, or tap the storm chart, to see it.':'');
   const v=rolling(al.hrs),hit=al.on&&v!=null&&v+1e-9>=al.amt;$('alert').hidden=!hit;const m=hit?`${amt(v)} expected in the next ${al.hrs} hours`:'';if($('alert').textContent!==m)$('alert').textContent=m;
-  timing();storm();changed();fell();
+  flood();timing();storm();high();changed();fell();
   const age=Date.now()-data.at;if(age>2*HR)warn(`This forecast is ${Math.floor(age/HR)} hours old. Don’t rely on it until it updates.`)}
 
 /* ---------- when it starts, peaks and stops ---------- */
+function back(d,n=1){return new Date(Date.parse(d+'T12:00Z')-n*24*HR).toISOString().slice(0,10)}   // the day before
 const dkey=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:data.tz});
 function clock(t,ref){const h=new Date(t).toLocaleTimeString('en-US',{timeZone:data.tz,hour:'numeric'}).replace(/\s/g,' '),n=h==='12 AM'?'midnight':h==='12 PM'?'noon':h.replace(' ','\u00a0'),d=dkey(h==='12 AM'?t-1:t);   // midnight belongs to the evening before it
   return d===(ref??dkey(Date.now()))?n:n+' '+new Date(h==='12 AM'?t-1:t).toLocaleDateString('en-US',{timeZone:data.tz,weekday:'long'})}
@@ -233,17 +279,22 @@ function storm(){const now=Date.now(),B=6*HR,s0=hrs[0].t,end=hrs.at(-1).t+HR,box
   o+=`<text class="big" text-anchor="end" x="${W}" y="${Math.max(12,ty)}">${amt(total)} total</text>`;
   $('skal').hidden=!marks.some(m=>m.me);$('splot').setAttribute('viewBox',`0 0 ${W} 196`);$('splot').setAttribute('aria-label',`Rain through ${clock(end)}: ${amt(total)} in all.`+marks.map(m=>` Reaches ${lab(m.v)} ${long(m.t)}.`).join(''));
   if($('splot').contains(document.activeElement))return;const html=o+hit;if(storm.last!==html){storm.last=html;$('splot').innerHTML=html}}
+/* ---------- how high it could go: NOAA's range for the wettest 24 hours ahead ---------- */
+function high(){const now=Date.now(),D=24*HR,end=hrs.at(-1).t+HR,L=(data.hi||[]).filter(x=>x.end-D>=hrs[0].t&&x.end<=end).map(x=>({...x,mine:hrs.reduce((a,h)=>h.t>=x.end-D&&h.t<x.end?a+h.v:a,0)})),x=L.reduce((m,x)=>!m||x.hi>m.hi?x:m,null);
+  $('highc').hidden=!x||x.hi<.25;if($('highc').hidden)return;const top=Math.max(x.hi,x.mine);$('hmid').textContent=amt(x.mine);$('hhi').textContent=amt(top);$('hbar').style.width=Math.max(3,x.mine/top*100)+'%';
+  $('hwin').textContent=`${clock(x.end-D)} to ${clock(x.end)}`;$('hsub').textContent='The wettest 24 hours ahead. NOAA gives about a 1 in 10 chance of more than the high end.'}
 function jump(e){const b=e.target.closest?.('.hit');if(!b||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const i=(b.dataset.t-hrs[0].t)/HR;$('scroll').scrollTo({left:Math.max(0,i*$('bars').w-$('bars').w*.5),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 $('splot').addEventListener('click',jump);$('splot').addEventListener('keydown',jump);
 
+try{const o=load('rain.log',null);localStorage.removeItem('rain.snaps');if(o&&!load('rain.log2',null)){for(const k in o)o[k]=Object.fromEntries(Object.entries(o[k]).map(([d,v])=>[back(d),v]));save('rain.log2',o)}localStorage.removeItem('rain.log')}catch{}
 /* ---------- saved forecasts: how it is changing, and what was predicted for each day ---------- */
 const pid=()=>data.place.lat.toFixed(2)+','+data.place.lon.toFixed(2);
-function record(){const now=Date.now(),id=pid(),all=load('rain.snaps',{}),a=(all[id]||[]).filter(x=>now-x.at<30*HR);
-  if(!a.length||now-a.at(-1).at>=2*HR)a.push({at:now,t:hrs[0].t,v:hrs.map(h=>+h.v.toFixed(3))});delete all[id];all[id]=a;for(const k of Object.keys(all).slice(0,-6))delete all[k];save('rain.snaps',all);
-  const log=load('rain.log',{}),L=log[id]||{};   // last forecast made before each 24 hours that the calendar's past days cover (12Z to 12Z)
-  for(let d=new Date(new Date(now).toISOString().slice(0,10)+'T12:00Z').getTime();d<now+72*HR;d+=24*HR){if(d-24*HR<now)continue;const w=hrs.filter(h=>h.t>=d-24*HR&&h.t<d);if(w.length===24)L[new Date(d).toISOString().slice(0,10)]=+w.reduce((x,h)=>x+h.v,0).toFixed(2)}
-  const ks=Object.keys(L).sort();while(ks.length>400)delete L[ks.shift()];delete log[id];log[id]=L;for(const k of Object.keys(log).slice(0,-10))delete log[k];save('rain.log',log)}
-function changed(){const now=Date.now(),old=(load('rain.snaps',{})[pid()]||[]).find(x=>now-x.at>=2*HR&&now-x.at<=30*HR);$('chgc').hidden=true;if(!old)return;
+function record(){const now=Date.now(),id=pid(),all=load('rain.snaps2',{}),a=(all[id]||[]).filter(x=>now-x.at<30*HR);
+  if(!a.length||now-a.at(-1).at>=2*HR)a.push({at:now,t:hrs[0].t,v:hrs.map(h=>+h.v.toFixed(3))});delete all[id];all[id]=a;for(const k of Object.keys(all).slice(0,-6))delete all[k];save('rain.snaps2',all);
+  const log=load('rain.log2',{}),L=log[id]||{};   // last forecast made before each 24 hours that the calendar's past days cover (12Z to 12Z), filed under the day it starts
+  for(let d=new Date(new Date(now).toISOString().slice(0,10)+'T12:00Z').getTime();d<now+72*HR;d+=24*HR){if(d-24*HR<now)continue;const w=hrs.filter(h=>h.t>=d-24*HR&&h.t<d);if(w.length===24)L[new Date(d-24*HR).toISOString().slice(0,10)]=+w.reduce((x,h)=>x+h.v,0).toFixed(2)}
+  const ks=Object.keys(L).sort();while(ks.length>400)delete L[ks.shift()];delete log[id];log[id]=L;for(const k of Object.keys(log).slice(0,-10))delete log[k];save('rain.log2',log)}
+function changed(){const now=Date.now(),old=(load('rain.snaps2',{})[pid()]||[]).find(x=>now-x.at>=2*HR&&now-x.at<=30*HR);$('chgc').hidden=true;if(!old)return;
   const end=Math.min(old.t+old.v.length*HR,hrs.at(-1).t+HR),from=hrs[0].t,was=old.v.reduce((x,v,i)=>{const t=old.t+i*HR;return t>=from&&t<end?x+v:x},0),is=hrs.reduce((x,h)=>h.t<end?x+h.v:x,0);
   if(end-from<6*HR||Math.max(was,is)<.1)return;const d=is-was;$('chgc').hidden=false;$('chgc').className='card'+(d>=.1?' up':'');
   $('chg').textContent=Math.abs(d)<.1?`Holding steady at ${amt(is)}`:`${d>0?'Up':'Down'} from ${amt(was)} to ${amt(is)}`;$('chgt').textContent=`Since ${clock(old.at)}, for rain through ${clock(end)}.`}
@@ -265,14 +316,14 @@ $('ahrs').onchange=e=>setAlert({hrs:+e.target.value});$('aon').onchange=e=>setAl
 
 /* ---------- calendar ---------- */
 let mon=null,sel=null;const past={},P2=n=>String(n).padStart(2,'0');
-async function history(key,y,m,today){const last=`${y}-${P2(m)}-${P2(new Date(y,m,0).getDate())}`,e=last<today?last:today,q={loc:data.place.lon.toFixed(4)+','+data.place.lat.toFixed(4),grid:'21',sdate:`${y}-${P2(m)}-01`,edate:e,elems:[{name:'pcpn'}]};
+async function history(key,y,m,today){const last=`${y}-${P2(m)}-${P2(new Date(y,m,0).getDate())}`,e=back(last,-1)<today?back(last,-1):today,q={loc:data.place.lon.toFixed(4)+','+data.place.lat.toFixed(4),grid:'21',sdate:back(`${y}-${P2(m)}-01`,-1),edate:e,elems:[{name:'pcpn'}]};
   past[key]={at:Date.now(),d:past[key]?.d};let ok=true;
-  try{const j=await get('https://data.rcc-acis.org/GridData?params='+encodeURIComponent(JSON.stringify(q)));if(!j.data)throw Error('none');past[key].d=Object.fromEntries(j.data)}catch{ok=false;past[key].at=Date.now()-HR+6e4;past[key].bad=true}
+  try{const j=await get('https://data.rcc-acis.org/GridData?params='+encodeURIComponent(JSON.stringify(q)));if(!j.data)throw Error('none');past[key].d=Object.fromEntries(j.data.map(([d,v])=>[back(d),v]))}catch{ok=false;past[key].at=Date.now()-HR+6e4;past[key].bad=true}
   if(ok)past[key].bad=false;if(where()==='calendar'){calendar();settle()}}
 function calendar(){if(!data)return;const dk=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:data.tz}),today=dk(Date.now()),fc={};
   for(const h of hrs){const k=dk(h.t),part=Math.min(1,(h.t+HR-Date.now())/HR);fc[k]=(fc[k]||0)+h.v*part}
   mon??=today.slice(0,7);const[y,m]=mon.split('-').map(Number),key=[data.place.lat,data.place.lon,mon].join(),lastF=hrs.length?dk(hrs.at(-1).t):today;
-  if(mon<=today.slice(0,7)&&(!past[key]||Date.now()-past[key].at>HR))history(key,y,m,today);
+  if(`${mon}-01`<today&&(!past[key]||Date.now()-past[key].at>HR))history(key,y,m,today);
   const old=past[key]?.d||{},cells=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="w">${d}</div>`);let sum=0,any=false;
   for(let i=new Date(y,m-1,1).getDay();i--;)cells.push('<div></div>');
   for(let d=1,n=new Date(y,m,0).getDate();d<=n;d++){const k=`${mon}-${P2(d)}`,isF=k>=today&&k in fc,v=isF?fc[k]:k<today&&old[k]>=0?old[k]:null;if(v!=null&&!isF){sum+=v;any=true}
@@ -283,15 +334,15 @@ function calendar(){if(!data)return;const dk=t=>new Date(t).toLocaleDateString('
   $('ctot').textContent=any?(mon===today.slice(0,7)?'So far this month: ':'Month total: ')+(sum<.005?'0.0"':amt(sum)):'';$('cwarn').hidden=!past[key]?.bad;$('cwarn').textContent='Past rain didn’t load. Trying again soon.';
   $('cend').textContent=hrs.length?`Today counts only the rain still to come. The forecast ends ${new Date(hrs.at(-1).t+HR).toLocaleString('en-US',{timeZone:data.tz,weekday:'long',hour:'numeric'})}.`:'';
   $('next').disabled=mon>=lastF.slice(0,7);$('prev').disabled=mon<='1981-01'}
-function detail(today,fc,old){$('dayc').hidden=!sel;if(!sel)return;const A=v=>v<.005?'0.0"':amt(v),pred=(load('rain.log',{})[pid()]||{})[sel];$('dh').textContent=new Date(sel+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-  $('db').textContent=sel>=today?(sel in fc?`${A(fc[sel])} ${sel===today?'still to come today':'forecast'}.`:'No forecast this far out yet.'):(old[sel]>=0?`${A(old[sel])} fell.`:'No number for this day yet.')+(pred!=null?` The forecast beforehand was ${A(pred)}.`:' No forecast was saved for this day.')}
+function detail(today,fc,old){$('dayc').hidden=!sel;if(!sel)return;const A=v=>v<.005?'0.0"':amt(v),pred=(load('rain.log2',{})[pid()]||{})[sel];$('dh').textContent=new Date(sel+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  $('db').textContent=sel>=today?(sel in fc?`${A(fc[sel])} ${sel===today?'still to come today':'forecast'}.`:'No forecast this far out yet.'):(old[sel]>=0?`${A(old[sel])} fell.`:'The measured amount isn’t out yet. Check back later today.')+(pred!=null?` The forecast beforehand was ${A(pred)}.`:' No forecast was saved for this day.')}
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;calendar()}};
 function month(n){const[y,m]=mon.split('-').map(Number),d=new Date(y,m-1+n,1);mon=d.getFullYear()+'-'+P2(d.getMonth()+1);calendar()}
 $('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
 function warn(t){$('warn').hidden=!t;$('warn').textContent=t||''}
 function chips(){$('saved').style.display=saved.length>1?'':'none';$('saved').replaceChildren(...saved.map(p=>{const b=document.createElement('button');b.textContent=p.name;b.setAttribute('aria-pressed',p.name===place.name);b.onclick=()=>go(p);return b}))}
 
-async function refresh(){const my=++seq,p=place;try{const d=await fetchAll(p);if(my!==seq)return;if(!d.nb&&data?.nb&&data.place.name===d.place.name&&Date.now()-data.nb.run<8*HR){d.nb=data.nb;d.src=data.src}data=d;save('rain.data',d);document.body.classList.remove('busy');warn('');draw();settle();record();fetchFell();
+async function refresh(){const my=++seq,p=place;try{const d=await fetchAll(p);if(my!==seq)return;if(!d.nb&&data?.nb&&data.place.name===d.place.name&&Date.now()-data.nb.run<8*HR){d.nb=data.nb;d.src=data.src}if(!d.al&&data?.al&&data.place.name===d.place.name)d.al=data.al;data=d;save('rain.data',d);document.body.classList.remove('busy');warn('');draw();settle();record();fetchFell();
     if(!d.nb)warn('Hourly timing didn’t load, so totals are split evenly across hours. Retrying soon.')}
   catch(e){if(my!==seq)return;document.body.classList.remove('busy');if(data&&data.place.name!==p.name){const n=p.name;place=data.place;save('rain.place',place);chips();draw();warn(e.status===404?`The National Weather Service has no forecast for ${n}. US locations only.`:`Couldn’t load ${n}. Still showing ${place.name}.`)}
     else if(data){draw();warn('Couldn’t update. Showing the forecast from '+new Date(data.at).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+'.')}
