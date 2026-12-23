@@ -154,7 +154,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=28.1;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=28.2;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -367,32 +367,34 @@ $('less').onclick=()=>step(-1);$('more').onclick=()=>step(1);
 $('ahrs').onchange=e=>setAlert({hrs:+e.target.value});$('aon').onchange=e=>setAlert({on:e.target.checked});alertUI();
 
 /* ---------- 14 days: the National Weather Service for as far as it goes, then the average of 154 computer forecasts ---------- */
-let wk=load('rain.week',null),wkBusy='';
+let wk=load('rain.week2',null),wkBusy='';
 const ENS='https://ensemble-api.open-meteo.com/v1/ensemble?',plus=(d,n)=>back(d,-n);
 function rank(a,p){a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(p*a.length))]:null}
 const mean=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
-function pool(j,c){const D=j.daily,g=v=>Object.keys(D).filter(k=>k.startsWith(v)).map(k=>D[k]),X=g('temperature_2m_max'),N=g('temperature_2m_min'),P=g('precipitation_sum'),C=c?.daily?Object.keys(c.daily).filter(k=>k.startsWith('cloud')).map(k=>c.daily[k]):[],r=x=>x==null?null:+x.toFixed(2),o={};
+function pool(j,c){const D=j.daily,g=v=>Object.keys(D).filter(k=>k.startsWith(v)).map(k=>D[k]),X=g('temperature_2m_max'),N=g('temperature_2m_min'),P=g('precipitation_sum'),S=g('snowfall_sum'),C=c?.daily?Object.keys(c.daily).filter(k=>k.startsWith('cloud')).map(k=>c.daily[k]):[],r=x=>x==null?null:+x.toFixed(2),o={};
   D.time.forEach((d,i)=>{const hi=X.map(v=>v[i]),lo=N.map(v=>v[i+1]),p=P.map(v=>v[i]).filter(x=>x!=null),wet=P.map((v,k)=>v[i]>=.04?(X[k][i]+N[k][i])/2:null);if(p.length<30||mean(hi)==null)return;   // .04" (1 mm) or more counts as a wet day
-    o[d]={hi:r(mean(hi)),lo:r(mean(lo)),h1:r(rank(hi,.1)),h9:r(rank(hi,.9)),l1:r(rank(lo,.1)),l9:r(rank(lo,.9)),wet:p.filter(x=>x>=.04).length,n:p.length,mid:r(rank(p,.5)),top:r(rank(p,.9)),t:r(mean(wet)),sky:r(mean(C.map(v=>v[i])))}});return o}
+    o[d]={hi:r(mean(hi)),lo:r(mean(lo)),h1:r(rank(hi,.1)),h9:r(rank(hi,.9)),l1:r(rank(lo,.1)),l9:r(rank(lo,.9)),wet:p.filter(x=>x>=.04).length,n:p.length,mid:r(rank(p,.5)),top:r(rank(p,.9)),t:r(mean(wet)),s5:r(rank(S.map(v=>v[i]),.5)),s9:r(rank(S.map(v=>v[i]),.9)),sky:r(mean(C.map(v=>v[i])))}});return o}
 async function week(){weekView();if(!data?.fu)return;const id=pid(),p=data.place,tz=data.tz;if(wk&&wk.id!==id){wk=null;weekView()}if(wkBusy===id||(wk&&Date.now()-wk.at<(wk.f&&wk.e?30:3)*6e4))return;wkBusy=id;
   const q='latitude='+p.lat.toFixed(4)+'&longitude='+p.lon.toFixed(4)+'&timezone='+encodeURIComponent(tz)+'&forecast_days=15&temperature_unit=fahrenheit&precipitation_unit=inch&daily=';
   const [f,e,c]=await Promise.all([get(data.fu).then(j=>j.properties.periods.map(x=>({s:x.startTime,day:x.isDaytime,f:x.temperatureUnit==='C'?x.temperature*1.8+32:x.temperature,p:x.probabilityOfPrecipitation?.value||0,t:x.shortForecast,w:(x.windDirection||'')+' '+(x.windSpeed||'')}))).catch(()=>null),
-    get(ENS+q+'temperature_2m_max,temperature_2m_min,precipitation_sum&models=ecmwf_ifs025,ecmwf_aifs025,gfs05,gem_global').catch(()=>null),get(ENS+q+'cloud_cover_mean&models=gfs05').catch(()=>null)]);
+    get(ENS+q+'temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&models=ecmwf_ifs025,ecmwf_aifs025,gfs05,gem_global').catch(()=>null),get(ENS+q+'cloud_cover_mean&models=gfs05').catch(()=>null)]);
   wkBusy='';if(!data||pid()!==id)return;let pe=null;try{pe=e&&pool(e,c)}catch{}const same=wk?.id===id?wk:null;
-  wk={id,at:Date.now(),f:f||null,e:pe,fo:f||same?.fo||null,eo:pe||same?.eo||null};save('rain.week',wk);weekView()}
+  wk={id,at:Date.now(),f:f||null,e:pe,fo:f||same?.fo||null,eo:pe||same?.eo||null};save('rain.week2',wk);weekView()}
 /* which picture: rain or snow when it's likely enough, otherwise the sky */
 function kind(t){const snow=/snow|flurr|blizzard/i.test(t),rain=/rain|drizzle/i.test(t)||(/shower/i.test(t)&&!/snow shower/i.test(t));return/thunder|t-storm|hurricane|tropical storm|tornado/i.test(t)?'storm':/freezing|sleet|ice/i.test(t)?'ice':snow&&rain?'mix':snow?'snow':rain?'rain':''}
 const LOOK={sun:'Sunny',moon:'Clear',partly:'Partly cloudy',partlyn:'Partly cloudy',cloud:'Cloudy',shower:'Chance of rain',rain:'Rain',pour:'A lot of rain',storm:'Thunderstorms',snow:'Snow',flurry:'Chance of snow',mix:'Rain and snow',ice:'Ice',fog:'Fog'};
 function sky(n,night){return n==null?'cloud':n<20?(night?'moon':'sun'):n<62?(night?'partlyn':'partly'):'cloud'}
 function pic(k,p,amount,cloud,night){if(!k||p<30)return sky(cloud,night);if(k==='rain')return amount>=.5?'pour':p<55?'shower':'rain';if(k==='snow')return p<55?'flurry':'snow';return k}
-function fortnight(){const today=dkey(Date.now()),F=wk?.fo||[],E=wk?.eo||{},P={},out=[],byDay={};for(const h of hrs)(byDay[dkey(h.t)]??=[]).push(h);
+const deep=v=>{const x=si()?v*2.54:v,r=x<.95?Math.round(x*10)/10:x<10?Math.round(x*2)/2:Math.round(x);return String(r).replace(/^0\./,si()?'0.':'.')+(si()?' cm':'"')};   // snow depth, rounded the way people say it
+function snowDays(){const o={},now=Date.now();for(const b of data.sn||[])for(let i=0;i<b.n;i++){const t=b.s+i*HR,f=Math.max(0,Math.min(1,(t+HR-now)/HR));if(!f)continue;const x=o[dkey(t)]??={v:0,n:0};x.v+=b.v/b.n/25.4*f;x.n++}return o}
+function fortnight(){const SN=snowDays(),today=dkey(Date.now()),F=wk?.fo||[],E=wk?.eo||{},P={},out=[],byDay={};for(const h of hrs)(byDay[dkey(h.t)]??=[]).push(h);
   for(const x of F){const h=+x.s.slice(11,13),d=!x.day&&h<12?back(x.s.slice(0,10)):x.s.slice(0,10);(P[d]??={})[x.day?'day':'night']=x}
   const cloud=x=>{const a=Date.parse(x.s),z=a+12*HR,L=(data.sky||[]).filter(b=>b.s<z&&b.s+b.n*HR>a);if(L.length)return L.reduce((s,b)=>s+b.v*(Math.min(z,b.s+b.n*HR)-Math.max(a,b.s)),0)/L.reduce((s,b)=>s+Math.min(z,b.s+b.n*HR)-Math.max(a,b.s),0);
     return/mostly cloudy|^cloudy/i.test(x.t)?90:/partly|mostly/i.test(x.t)?45:/sunny|clear/i.test(x.t)?5:80};
-  for(let i=0;i<14;i++){const d=plus(today,i),{day:a,night:b}=P[d]||{},e=E[d],L=byDay[d]||[],r=i===0||L.length>=12?L.reduce((s,h)=>s+h.v*Math.min(1,(h.t+HR-Date.now())/HR),0):null;
+  for(let i=0;i<14;i++){const d=plus(today,i),{day:a,night:b}=P[d]||{},e=E[d],L=byDay[d]||[],r=i===0||L.length>=12?L.reduce((s,h)=>s+h.v*Math.min(1,(h.t+HR-Date.now())/HR),0):null,sn=SN[d]&&(i===0||SN[d].n>=12)?+SN[d].v.toFixed(2):null;
     if(b&&(a||i===0)){const ka=a&&kind(a.t),kb=kind(b.t),A=a&&ka&&a.p>=30,B=kb&&b.p>=30,w=A&&!(B&&b.p>a.p)?a:B?b:a||b,k=w===a?A?ka:'':B?kb:'';
-      out.push({d,i,nws:true,hi:a?a.f:data.mx?.find(m=>dkey(m.t)===d)?.f??e?.hi??null,lo:b.f,p:Math.max(a?.p||0,b.p),r,icon:/^(dense |areas of )?fog$/i.test(w.t)?'fog':pic(k,w.p,r||0,cloud(w),!w.day),k:k||ka||kb,a,b,e})}
-    else if(e){const p=Math.round(100*e.wet/e.n),k=e.t==null?'':e.t<34?'snow':e.t<39?'mix':'rain';out.push({d,i,nws:false,hi:e.hi,lo:e.lo,p,r:null,icon:pic(k,p,0,e.sky,false),k,e})}}
+      out.push({d,i,nws:true,hi:a?a.f:data.mx?.find(m=>dkey(m.t)===d)?.f??e?.hi??null,lo:b.f,p:Math.max(a?.p||0,b.p),r,icon:/^(dense |areas of )?fog$/i.test(w.t)?'fog':pic(k,w.p,r||0,cloud(w),!w.day),k:k||ka||kb,a,b,e,sn})}
+    else if(e){const p=Math.round(100*e.wet/e.n),k=e.t==null?'':e.t<34?'snow':e.t<39?'mix':'rain';out.push({d,i,nws:false,hi:e.hi,lo:e.lo,p,r:null,icon:pic(k,p,0,e.sky,false),k,e,sn:null})}}
   return out}
 const heat=f=>{const S=[[0,[120,110,255]],[25,[70,150,255]],[42,[60,205,235]],[58,[80,215,140]],[72,[250,205,60]],[86,[255,140,50]],[100,[240,60,60]]];let i=0;while(i<S.length-2&&f>S[i+1][0])i++;const[a,x]=S[i],[b,y]=S[i+1],t=Math.max(0,Math.min(1,(f-a)/(b-a)));return`rgb(${x.map((v,j)=>Math.round(v+(y[j]-v)*t))})`};
 function weekView(){if(where()!=='week'||!data)return;if(data.fu)$('wload').textContent='Loading 14 days…';$('wplace').textContent=data.place.name;const mine=wk?.id===pid(),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -405,8 +407,10 @@ function weekView(){if(where()!=='week'||!data)return;if(data.fu)$('wload').text
     s.append(a);s.insertAdjacentHTML('beforeend',`<svg class="wi" aria-hidden="true"><use href="#w-${x.icon}"/></svg>`);s.append(c,E('span','lo',x.lo==null?'–':deg(x.lo)),bar,E('span','hh',x.hi==null?'–':deg(x.hi)));
     s.setAttribute('aria-label',`${long}: ${LOOK[x.icon]}. High ${x.hi==null?'unknown':deg(x.hi)}, low ${x.lo==null?'unknown':deg(x.lo)}. ${x.p}% chance of ${what(x.k)}${x.r>=.005?', '+amt(x.r):''}.`);
     const b=E('div','wb'),line=(h,t)=>{const p=E('p');p.append(E('b','',h),' '+t);b.append(p)},say=z=>`${z.t[0]+z.t.slice(1).toLowerCase()}. ${z.p}% chance of ${what(kind(z.t))}. Wind ${wind(z.w).trim()}.`;
-    if(x.nws){if(x.a)line('Day',say(x.a));line('Night',say(x.b));const wet=x.k==='snow'?'Snow, melted':x.k==='mix'?'Rain and snow':'Rain';if(x.r!=null)line(wet,(x.i===0?'Still to come today: ':'')+(x.r<.005?nil():amt(x.r))+'.');else if(x.e)line(wet,range(x.e))}
-    else{line('High',`likely between ${deg(x.e.h1)} and ${deg(x.e.h9)}.`);if(x.e.l1!=null)line('Low',`likely between ${deg(x.e.l1)} and ${deg(x.e.l9)}.`);line(x.k==='snow'?'Snow, melted':x.k==='mix'?'Rain or snow':'Rain',`${x.e.wet} of ${x.e.n} computer forecasts call for it. ${range(x.e)}`)}
+    const said=[x.a,x.b].some(z=>z&&/snow|mix/.test(kind(z.t))),any=x.sn!=null?x.sn>=.05:x.e?.s9>=.1,wet=x.k==='snow'?'Snow, melted':x.k==='mix'||any?'Rain and melted snow':'Rain',
+      flakes=()=>{if(any)line('Snow',x.sn!=null?`${x.i===0?'Still to come today: about':'About'} ${deep(x.sn)}.`:`Most likely ${x.e.s5<.05?'none':'about '+deep(x.e.s5)}, with a 1 in 10 chance of more than ${deep(x.e.s9)}.`);else if((said||x.k==='snow'||x.k==='mix')&&(x.sn!=null||x.e?.s9!=null))line('Snow','Little or none expected on the ground.')};
+    if(x.nws){if(x.a)line('Day',say(x.a));line('Night',say(x.b));flakes();if(x.r!=null)line(wet,(x.i===0?'Still to come today: ':'')+(x.r<.005?nil():amt(x.r))+'.');else if(x.e)line(wet,range(x.e))}
+    else{line('High',`likely between ${deg(x.e.h1)} and ${deg(x.e.h9)}.`);if(x.e.l1!=null)line('Low',`likely between ${deg(x.e.l1)} and ${deg(x.e.l9)}.`);flakes();line(wet,`${x.e.wet} of ${x.e.n} computer forecasts call for it. ${range(x.e)}`)}
     e.append(s,b);return e},range=e=>e.top<.01?'Little or none expected.':`Most likely ${e.mid<.005?'none':amt(e.mid)}, with a 1 in 10 chance of more than ${amt(e.top)}.`;
   $('w1').replaceChildren(...D.filter(x=>x.nws).map(row));$('w2').replaceChildren(...D.filter(x=>!x.nws).map(row));$('w1').hidden=!D.some(x=>x.nws)}
 /* ---------- radar: NOAA's live national radar over a map ---------- */
