@@ -157,7 +157,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=29.0;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=29.1;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -314,7 +314,7 @@ function timing(){const now=Date.now(),end=hrs.at(-1).t+HR,wet=h=>h.p!=null?h.p>
   const three=t=>hrs.reduce((x,h)=>h.t>=t&&h.t<t+3*HR?x+h.v:x,0),top=ev.reduce((m,h)=>three(h.t)>three(m)+1e-9?h.t:m,a.t);n.k=old.k+3*HR>now&&old.k>=a.t-HR&&old.k<=z.t&&three(old.k)>=.8*three(top)?old.k:top;
   if(hrs.some(h=>h.p!=null)){delete all[k];all[k]=n;for(const x of Object.keys(all).slice(0,-8))delete all[x];save('rain.say',all)}
   const soon=a.t<=now+2*HR,wetNow=R?here:a.t<=now,done=n.z>=end?`after ${clock(end)}, when the forecast ends`:`by about ${clock(n.z)}`,p=[];
-  const head=wetNow?(soon?(n.z>=end?`${w} likely past ${clock(end)}`:`${w} likely until about ${clock(n.z)}`):`Steadier ${w.toLowerCase()} likely starts ${tight(n.a,n.b)}`):now>=n.a?`${w} likely starts by ${clock(n.b)}`:`${w} likely starts ${tight(n.a,n.b)}`;
+  const head=wetNow?(soon?(R?.stop!=null?`More ${w.toLowerCase()}`:w)+(n.z>=end?` likely past ${clock(end)}`:` likely until about ${clock(n.z)}`):`Steadier ${w.toLowerCase()} likely starts ${tight(n.a,n.b)}`):now>=n.a?`${w} likely starts by ${clock(n.b)}`:`${w} likely starts ${tight(n.a,n.b)}`;
   if(ev.length>4&&three(n.k)>=.05)p.push('Heaviest '+tight(n.k,n.k+3*HR));if(!(wetNow&&soon))p.push((p.length?'d':'D')+'one '+done);say(head,p.length?p.join(', ')+'.':'')}
 
 /* ---------- the next 45 minutes: live radar around this spot, moved the way it has been moving ----------
