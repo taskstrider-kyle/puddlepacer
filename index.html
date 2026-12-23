@@ -125,7 +125,7 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <div id="radar" hidden><h1 class="sr" tabindex="-1">Radar</h1><div id="map" role="region" aria-label="Radar map"></div><button type="button" id="rmsg" role="status" disabled>Loading radar…</button>
 <div id="rhead"><b id="rplace"></b><span id="rlive"><i></i>Live</span></div><div id="rmode" role="group" aria-label="Which radar"><button type="button" data-m="future">Future</button><button type="button" data-m="past">Past hour</button></div><div id="rzoom"><button type="button" id="rin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="rout" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" id="rhome" aria-label="Back to my place"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
 <div id="rbar"><button type="button" id="rplay" aria-label="Play"><svg viewBox="0 0 24 24"><path class="go" d="M8 5.2v13.6L19 12z"/><path class="no" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button><div id="rmid"><p><b id="rtime">–</b> <span id="rago"></span></p><input type="range" id="rseek" min="0" max="12" value="12" step="1" aria-label="Radar time"></div>
-<div id="rkey"><span>Light</span><i></i><span>Heavy</span></div><p id="rsrc">Future is a best guess: live radar, storm motion and NOAA’s storm model via <a href="https://mesonet.agron.iastate.edu/">Iowa State</a>. Small details are simulated. Radar: NOAA. Map: <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p></div></div>
+<div id="rkey"><span>Light</span><i></i><span>Heavy</span></div><p id="rsrc">Map <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p></div></div>
 <div id="calendar" hidden><header><h1 tabindex="-1">Rain calendar</h1><p class="mut" id="cplace"></p></header>
 <main><section><div id="cnav"><button id="prev" type="button" aria-label="Previous month">‹</button><h2 id="cmon"></h2><button id="next" type="button" aria-label="Next month">›</button></div>
 <div id="grid"></div><p id="ctot"></p><div class="card" id="dayc"><strong id="dh"></strong><p id="db"></p></div><p class="warn" id="cwarn" role="alert" hidden></p>
@@ -141,7 +141,7 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <h2>Color theme</h2><div class="themes"></div>
 <div id="inst" hidden><h2>Put it on your home screen</h2><button id="install" type="button">Install app</button><p id="how" role="status" hidden></p></div>
 <h2>Where the numbers come from</h2><p>Rain, radar and flood alerts are from NOAA and the National Weather Service. Past rain is from the PRISM Climate Group. Days 8 to 14 are from <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). PuddlePacer isn’t affiliated with any of them.</p>
-<p>Future radar is a best guess. Use the Rain page for amounts.</p>
+<p>Future radar is a best guess, and its small details are simulated. Use the Rain page for amounts.</p>
 <h2>How accurate is it?</h2><p>I tested day-ahead forecasts against three rain gauges in central Pennsylvania, from June 2024 to December 2026. On wet days this method missed by about <span data-us='¼"' data-si="6 mm">¼"</span> on average. That’s slightly better than the National Weather Service forecast alone, and about the same as NOAA’s blend.</p>
 <p>When it called for <span data-us='¾"' data-si="19 mm">¾"</span> or more in a day, 4 times out of 5 less rain fell than forecast. I haven’t tested it in other parts of the country.</p>
 <h2>Flood alerts</h2><p>Flood watches, warnings and advisories come from the National Weather Service. PuddlePacer can’t reach you while it’s closed, so keep your phone’s emergency alerts on.</p>
@@ -154,7 +154,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=28.2;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=28.3;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
