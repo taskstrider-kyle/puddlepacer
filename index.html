@@ -154,7 +154,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=28.0;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=28.1;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -396,7 +396,7 @@ function fortnight(){const today=dkey(Date.now()),F=wk?.fo||[],E=wk?.eo||{},P={}
   return out}
 const heat=f=>{const S=[[0,[120,110,255]],[25,[70,150,255]],[42,[60,205,235]],[58,[80,215,140]],[72,[250,205,60]],[86,[255,140,50]],[100,[240,60,60]]];let i=0;while(i<S.length-2&&f>S[i+1][0])i++;const[a,x]=S[i],[b,y]=S[i+1],t=Math.max(0,Math.min(1,(f-a)/(b-a)));return`rgb(${x.map((v,j)=>Math.round(v+(y[j]-v)*t))})`};
 function weekView(){if(where()!=='week'||!data)return;if(data.fu)$('wload').textContent='Loading 14 days…';$('wplace').textContent=data.place.name;const mine=wk?.id===pid(),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-  const sig=[pid(),data.at,wk?.at,wk?.id,unit,Math.floor(Date.now()/6e4)].join();if(weekView.sig===sig){settle();return}weekView.sig=sig;const D=fortnight(),bad=!mine?'':!wk.f&&!wk.e?'Couldn’t update the 14-day forecast. '+(D.length?'Showing the last one.':'It will retry in a few minutes.'):!wk.fo?'The National Weather Service forecast didn’t load, so these are all computer forecasts.':!wk.eo?'The second week didn’t load. It will retry in a few minutes.':'';$('wwarn').hidden=!bad;$('wwarn').textContent=bad;
+  const sig=[pid(),data.at,wk?.at,wk?.id,unit,Math.floor(Date.now()/6e4)].join();if(weekView.sig===sig)return;weekView.sig=sig;const D=fortnight(),bad=!mine?'':!wk.f&&!wk.e?'Couldn’t update the 14-day forecast. '+(D.length?'Showing the last one.':'It will retry in a few minutes.'):!wk.fo?'The National Weather Service forecast didn’t load, so these are all computer forecasts.':!wk.eo?'The second week didn’t load. It will retry in a few minutes.':'';$('wwarn').hidden=!bad;$('wwarn').textContent=bad;
   $('wload').hidden=D.length>0||!!bad;$('wtap').hidden=!D.length;$('wk2').hidden=!D.some(x=>!x.nws);$('wh2').textContent=D.some(x=>x.nws)?'Week 2: rough guide':'Computer forecasts';const key=JSON.stringify([D,unit]);if(weekView.last===key)return;weekView.last=key;
   const open=new Set([...document.querySelectorAll('.wd[open]')].map(e=>e.dataset.d)),T=D.flatMap(x=>[x.hi,x.lo]).filter(x=>x!=null),t0=Math.min(...T),t1=Math.max(...T,t0+1),what=k=>k==='snow'?'snow':k==='mix'?'rain or snow':k==='ice'?'ice':'rain';
   const row=x=>{const n=new Date(x.d+'T12:00'),name=x.i===0?(x.a||!x.nws?'Today':'Tonight'):n.show('en-US',{weekday:'short'}),long=x.i===0?name:n.show('en-US',{weekday:'long',month:'long',day:'numeric'}),e=E('details','wd'),s=E('summary'),a=E('span','wn'),c=E('span','wc'),bar=E('span','tb');e.dataset.d=x.d;e.open=open.has(x.d);
@@ -408,7 +408,7 @@ function weekView(){if(where()!=='week'||!data)return;if(data.fu)$('wload').text
     if(x.nws){if(x.a)line('Day',say(x.a));line('Night',say(x.b));const wet=x.k==='snow'?'Snow, melted':x.k==='mix'?'Rain and snow':'Rain';if(x.r!=null)line(wet,(x.i===0?'Still to come today: ':'')+(x.r<.005?nil():amt(x.r))+'.');else if(x.e)line(wet,range(x.e))}
     else{line('High',`likely between ${deg(x.e.h1)} and ${deg(x.e.h9)}.`);if(x.e.l1!=null)line('Low',`likely between ${deg(x.e.l1)} and ${deg(x.e.l9)}.`);line(x.k==='snow'?'Snow, melted':x.k==='mix'?'Rain or snow':'Rain',`${x.e.wet} of ${x.e.n} computer forecasts call for it. ${range(x.e)}`)}
     e.append(s,b);return e},range=e=>e.top<.01?'Little or none expected.':`Most likely ${e.mid<.005?'none':amt(e.mid)}, with a 1 in 10 chance of more than ${amt(e.top)}.`;
-  $('w1').replaceChildren(...D.filter(x=>x.nws).map(row));$('w2').replaceChildren(...D.filter(x=>!x.nws).map(row));$('w1').hidden=!D.some(x=>x.nws);settle()}
+  $('w1').replaceChildren(...D.filter(x=>x.nws).map(row));$('w2').replaceChildren(...D.filter(x=>!x.nws).map(row));$('w1').hidden=!D.some(x=>x.nws)}
 /* ---------- radar: NOAA's live national radar over a map ---------- */
 const $r={map:null,key:'',L:null,F:[],pics:new Set(),asked:new Set(),view:null,area:null,mode:load('rain.radar','future')==='past'?'past':'future',i:0,play:null,run:true,at:0,busy:false},RAD=(la,lo)=>lo<-140?(la<30?'hawaii':'alaska'):lo>100?'guam':la<24&&lo>-72?'carib':'conus';
 const rurl=(reg,q)=>`https://opengeo.ncep.noaa.gov/geoserver/${reg}/${reg}_bref_qcd/ows?service=WMS&version=1.3.0&request=${q}`;
@@ -625,7 +625,7 @@ let mon=null,sel=null;const past={},P2=n=>String(n).padStart(2,'0');
 async function history(key,y,m,today){const last=`${y}-${P2(m)}-${P2(new Date(y,m,0).getDate())}`,e=back(last,-1)<today?back(last,-1):today,q={loc:data.place.lon.toFixed(4)+','+data.place.lat.toFixed(4),grid:'21',sdate:back(`${y}-${P2(m)}-01`,-1),edate:e,elems:[{name:'pcpn'}]};
   past[key]={at:Date.now(),d:past[key]?.d};let ok=true;
   try{const j=await get('https://data.rcc-acis.org/GridData?params='+encodeURIComponent(JSON.stringify(q)));if(!j.data)throw Error('none');past[key].d=Object.fromEntries(j.data.map(([d,v])=>[back(d),v]))}catch{ok=false;past[key].at=Date.now()-HR+6e4;past[key].bad=true}
-  if(ok)past[key].bad=false;if(where()==='calendar'){calendar();settle()}}
+  if(ok)past[key].bad=false;if(where()==='calendar')calendar()}
 function calendar(){if(!data)return;const dk=t=>dkey(t),today=dk(Date.now()),fc={};
   for(const h of hrs){const k=dk(h.t),part=Math.min(1,(h.t+HR-Date.now())/HR);fc[k]=(fc[k]||0)+h.v*part}
   mon??=today.slice(0,7);const[y,m]=mon.split('-').map(Number),key=[data.place.lat,data.place.lon,mon].join(),lastF=hrs.length?dk(hrs.at(-1).t):today;
@@ -650,7 +650,7 @@ function chips(){const box=$('saved'),had=[...box.children].map(b=>b.title),city
   box.replaceChildren(...saved.map(p=>{const b=document.createElement('button'),c=city(p),st=document.createElement('span');b.type='button';b.title=p.name;b.setAttribute('aria-label',p.name);st.textContent=p.name.slice(c.length);if(saved.filter(q=>city(q)===c).length>1)st.className='need';b.append(c,st);b.setAttribute('aria-pressed',p.name===place.name);b.onclick=()=>go(p);return b}));
   if(had.length>1&&!had.includes(saved[0].name)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const b of box.children)b.animate([{transform:`translateX(${-box.firstChild.offsetWidth-8}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}
 
-async function refresh(){const my=++seq,p=place;try{const d=await fetchAll(p);if(my!==seq)return;if(!d.nb&&data?.nb&&data.place.name===d.place.name&&Date.now()-data.nb.run<8*HR){d.nb=data.nb;d.src=data.src}if(!d.al&&data?.al&&data.place.name===d.place.name)d.al=data.al;data=d;save('rain.data',d);if(where()==='radar')radar();document.body.classList.remove('busy');warn('');draw();settle();record();fetchFell();if(where()==='week')week();
+async function refresh(){const my=++seq,p=place;try{const d=await fetchAll(p);if(my!==seq)return;if(!d.nb&&data?.nb&&data.place.name===d.place.name&&Date.now()-data.nb.run<8*HR){d.nb=data.nb;d.src=data.src}if(!d.al&&data?.al&&data.place.name===d.place.name)d.al=data.al;data=d;save('rain.data',d);if(where()==='radar')radar();document.body.classList.remove('busy');warn('');draw();record();fetchFell();if(where()==='week')week();
     if(!d.nb)warn('Hourly timing didn’t load, so totals are split evenly across hours. Retrying soon.')}
   catch(e){if(my!==seq)return;document.body.classList.remove('busy');$('wload').textContent='Couldn’t load the 14-day forecast. It will retry in 5 minutes.';if(data&&data.place.name!==p.name){const n=p.name;place=data.place;save('rain.place',place);if(undo){saved=undo;undo=null;save('rain.saved',saved)}chips();draw();warn(e.status===404?`The National Weather Service has no forecast for ${n}. US locations only.`:`Couldn’t load ${n}. Still showing ${place.name}.`)}
     else if(data){draw();warn('Couldn’t update. Showing the forecast from '+new Date(data.at).show('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+'.')}
@@ -671,17 +671,14 @@ document.querySelectorAll('.themes').forEach(d=>{d.innerHTML=swatches;d.onclick=
 const picked=load('rain.theme',null);theme(picked||'night',!picked);
 if(!picked){$('welcome').hidden=false;$('home').inert=$('tabs').inert=true;$('start').focus({preventScroll:true})}
 $('start').onclick=()=>{theme(document.documentElement.dataset.theme);$('welcome').hidden=true;$('home').inert=$('tabs').inert=false};
-/* ---------- pages: each one remembers where you were, even after the app is closed ---------- */
-const PAGES={rain:'home',radar:'radar',week:'week14',calendar:'calendar',options:'settings'},pos=load('rain.pos',{});let cur=null,hold=false,goal=0;   // goal: where to return to once the page is tall enough
+/* ---------- pages: the app reopens on the last one, and each one opens at its top ---------- */
+const PAGES={rain:'home',radar:'radar',week:'week14',calendar:'calendar',options:'settings'};let cur=null;   // every page opens at its top
 if('scrollRestoration'in window.history)window.history.scrollRestoration='manual';
-function settle(){if(goal>scrollY+1)scrollTo(0,goal);if(goal<=scrollY+1)goal=0}
-for(const e of['pointerdown','wheel','touchstart','keydown'])addEventListener(e,()=>goal=0,{passive:true});
-function page(){const w=where();if(cur==='radar'&&w!=='radar')still();hold=true;cur=w;goal=pos[w]||0;for(const k in PAGES)$(PAGES[k]).hidden=k!==w;document.querySelectorAll('#tabs a').forEach(a=>a.dataset.p===w?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  scrollTo(0,pos[w]||0);cancelAnimationFrame(page.r);clearTimeout(page.t);
-  page.r=requestAnimationFrame(()=>page.t=setTimeout(()=>{if(w==='calendar')calendar();else if(w==='week')week();else if(w==='radar')radar();else if(data&&hrs.length&&w==='rain')storm();scrollTo(0,pos[w]||0);hold=false}))}
-addEventListener('scroll',()=>{if(!hold&&cur&&goal<=scrollY+1)pos[cur]=scrollY},{passive:true});
-const keepPlace=()=>{save('rain.pos',pos);save('rain.page',cur)};addEventListener('pagehide',keepPlace);
-function show(p){if(p===cur)return;if(cur)pos[cur]=scrollY;view=p;if(p!=='rain'&&!window.history.state?.away)window.history.pushState({away:1},'');page()}   // one history entry at most, so Back returns to Rain
+function page(){const w=where();if(cur==='radar'&&w!=='radar')still();cur=w;for(const k in PAGES)$(PAGES[k]).hidden=k!==w;document.querySelectorAll('#tabs a').forEach(a=>a.dataset.p===w?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);cancelAnimationFrame(page.r);clearTimeout(page.t);
+  page.r=requestAnimationFrame(()=>page.t=setTimeout(()=>{if(w==='calendar')calendar();else if(w==='week')week();else if(w==='radar')radar();else if(data&&hrs.length&&w==='rain')storm();scrollTo(0,0)}))}
+const keepPlace=()=>save('rain.page',cur);addEventListener('pagehide',keepPlace);
+function show(p){if(p===cur){scrollTo(0,0);return}view=p;if(p!=='rain'&&!window.history.state?.away)window.history.pushState({away:1},'');page()}   // one history entry at most, so Back returns to Rain
 document.querySelectorAll('#tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.p)});addEventListener('popstate',()=>show(fromHash()||'rain'));
 
 /* ---------- install ---------- */
