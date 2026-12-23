@@ -157,7 +157,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=21;   // same number as in sw.js
+const VER=22;   // same number as in sw.js
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -487,10 +487,10 @@ async function sweep(){const m=$r.map;if(!m||where()!=='radar')return;if(Date.no
   at(!same||!was?(fut?0:F.length-1):$r.run||!was?Math.min($r.i,F.length-1):F.reduce((b,f,k)=>Math.abs(f.t-was.t)<Math.abs(F[b].t-was.t)?k:b,0));clearTimeout($r.next);$r.next=setTimeout(sweep,12e4);tick();start()}
 function hang(f){const m=$r.map,A=area(),src=m.getSource(f.id);if(f.n===A.n&&src)return;f.n=A.n;let url,job;const[w,h]=A.css,look=$r.dark?'dark':'light';
   if(f.live){const k=Math.min(1,1300/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);url=rurl($r.reg,`GetMap&layers=${$r.reg}_bref_qcd&styles=&format=image/png8&transparent=true&crs=EPSG:3857&width=${W}&height=${H}&bbox=${A.box.join()}&time=${f.id.slice(1)}`);job={src:'n',look,url,box:A.box,soft:1,size:[W,H]}}
-  else{const z=Math.max(3,Math.min(7,Math.round(A.z-1))),k=2**(A.z-z+1)/2.5;job={src:'i',look,url:f.url,box:A.box,z,soft:2,size:[Math.round(w/k),Math.round(h/k)]}}
+  else{const z=Math.max(3,Math.min(6,Math.round(A.z))),wide=2**(A.z-z+1),k=Math.max(wide/3,Math.sqrt(w*h/15e5));job={src:'i',look,url:f.url,box:A.box,z,soft:wide>5?2:1,size:[Math.round(w/k),Math.round(h/k)]}}
   if(brush){url=`pp://${f.id}/${A.n}/${++job_n}`;$r.jobs.set(url,{f,job})}
   if(src){src.updateImage({url,coordinates:A.at});return}
-  m.addSource(f.id,{type:'image',url,coordinates:A.at});m.addLayer({id:f.id,type:'raster',source:f.id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:220},'raster-fade-duration':0,'raster-resampling':'linear'}},'state')}
+  m.addSource(f.id,{type:'image',url,coordinates:A.at});m.addLayer({id:f.id,type:'raster',source:f.id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:140},'raster-fade-duration':0,'raster-resampling':'linear'}},'state')}
 let job_n=0;
 /* load a few pictures at a time, starting from the one on screen */
 function tick(){if($r.tk)return;$r.tk=setTimeout(()=>{$r.tk=0;const m=$r.map;if(!m||where()!=='radar'||!$r.F.length)return;let busy=0;const n=$r.F.length;area();for(let k=0;k<n&&busy<4;k++){const f=$r.F[$r.shown?($r.i+k)%n:($r.i-k+n)%n];if(!m.getSource(f.id)||f.n!==$r.area?.n){hang(f);busy++}else if(!m.isSourceLoaded(f.id))busy++}
