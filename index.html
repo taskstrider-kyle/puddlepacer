@@ -140,11 +140,8 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <h2>Units</h2><div class="seg" role="group" aria-label="Units"></div>
 <h2>Color theme</h2><div class="themes"></div>
 <div id="inst" hidden><h2>Put it on your home screen</h2><button id="install" type="button">Install app</button><p id="how" role="status" hidden></p></div>
-<h2>Where the numbers come from</h2><p>Rain totals average two forecasts: the National Weather Service’s for your exact spot, and NOAA’s National Blend of Models at the closest airport. If no airport is within <span data-us='25 miles' data-si="40 km">25 miles</span>, it’s the National Weather Service alone. Hourly timing and the high end are from NOAA’s blend.</p>
-<p>On the 14-day page, the first week is the National Weather Service. The second week averages 154 computer forecasts from the European, U.S. and Canadian weather centers, from <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). I haven’t tested how accurate the 14-day page is.</p>
-<p>The radar page starts with NOAA’s live national radar, usually a few minutes old, with fine detail added from NOAA’s individual radars near you. Then it’s a best guess for the next 6 hours. The first hours mostly move the live radar the way the storm has been heading. After that, NOAA’s HRRR storm model, from <a href="https://mesonet.agron.iastate.edu/">Iowa State</a>, has more and more say in where rain grows or fades. The small details inside the moving storm are simulated to look like this storm, so don’t read anything into a single small spot. </p>
-<p>I tested it on 18 past storms in the eastern U.S. It was closer than NOAA’s storm model for the first 4 hours, about even at 5, and slightly behind at 6. Use the Rain page for amounts. The map is from <a href="https://openfreemap.org">OpenFreeMap</a>.</p>
-<p>Past days are PRISM estimates from the PRISM Climate Group at Oregon State University, delivered by the Applied Climate Information System. PuddlePacer isn’t run or endorsed by any of them.</p>
+<h2>Where the numbers come from</h2><p>Rain, radar and flood alerts are from NOAA and the National Weather Service. Past rain is from the PRISM Climate Group. Days 8 to 14 are from <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). PuddlePacer isn’t affiliated with any of them.</p>
+<p>Future radar is a best guess. Use the Rain page for amounts.</p>
 <h2>How accurate is it?</h2><p>I tested day-ahead forecasts against three rain gauges in central Pennsylvania, from June 2024 to December 2026. On wet days this method missed by about <span data-us='¼"' data-si="6 mm">¼"</span> on average. That’s slightly better than the National Weather Service forecast alone, and about the same as NOAA’s blend.</p>
 <p>When it called for <span data-us='¾"' data-si="19 mm">¾"</span> or more in a day, 4 times out of 5 less rain fell than forecast. I haven’t tested it in other parts of the country.</p>
 <h2>Flood alerts</h2><p>Flood watches, warnings and advisories come from the National Weather Service. PuddlePacer can’t reach you while it’s closed, so keep your phone’s emergency alerts on.</p>
@@ -157,7 +154,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=27;   // same number as in sw.js
+const VER=28.0;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -693,12 +690,12 @@ let ask=null;const phone=ios||/Android/.test(navigator.userAgent);if(!installed&
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{$('inst').hidden=true});
 $('install').onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();return}$('how').hidden=false;$('how').textContent=ios?'On iPhone or iPad: tap the Share button, scroll down, then tap “Add to Home Screen”. If you don’t see it, open this page in Safari.':'Open the browser menu (⋮), then tap “Install app” or “Add to Home screen”.'};
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-$('ver').textContent=VER;chips();const old=load('rain.data',null);if(old?.place?.name===place.name){data=old;draw()}
+$('ver').textContent=VER.toFixed(1);chips();const old=load('rain.data',null);if(old?.place?.name===place.name){data=old;draw()}
 view=fromHash()||(PAGES[load('rain.page',null)]?load('rain.page',null):'rain');if(location.hash)window.history.replaceState(window.history.state,'',location.pathname);
 page();refresh();setInterval(refresh,5*6e4);
 setInterval(()=>{if(Math.floor(Date.now()/HR)*HR!==shown)draw();else drift()},1000);setInterval(numbers,15000);
 let vw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==vw){vw=innerWidth;draw()}});
-let looked=Date.now();async function newer(){if(Date.now()-looked<5*6e4||!location.protocol.startsWith('http'))return;looked=Date.now();try{const m=(await get('./',{text:1,cache:'no-cache'})).match(/const VER=(\d+)/);if(m&&+m[1]>VER){keepPlace();location.reload()}}catch{}}
+let looked=Date.now();async function newer(){if(Date.now()-looked<5*6e4||!location.protocol.startsWith('http'))return;looked=Date.now();try{const m=(await get('./',{text:1,cache:'no-cache'})).match(/const VER=(\d+(?:\.\d)?)/);if(m&&+m[1]>VER){keepPlace();location.reload()}}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keepPlace();still()}else{newer();if(where()==='radar')radar();draw();if(!data||Date.now()-data.at>6e4)refresh()}});
 }
 </script></body></html>
