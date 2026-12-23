@@ -157,7 +157,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=19;   // same number as in sw.js
+const VER=20;   // same number as in sw.js
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -413,7 +413,7 @@ function weekView(){if(where()!=='week'||!data)return;if(data.fu)$('wload').text
     e.append(s,b);return e},range=e=>e.top<.01?'Little or none expected.':`Most likely ${e.mid<.005?'none':amt(e.mid)}, with a 1 in 10 chance of more than ${amt(e.top)}.`;
   $('w1').replaceChildren(...D.filter(x=>x.nws).map(row));$('w2').replaceChildren(...D.filter(x=>!x.nws).map(row));$('w1').hidden=!D.some(x=>x.nws);settle()}
 /* ---------- radar: NOAA's live national radar over a map ---------- */
-const $r={map:null,key:'',L:null,F:[],mode:load('rain.radar','future')==='past'?'past':'future',i:0,play:null,run:true,at:0,busy:false},RAD=(la,lo)=>lo<-140?(la<30?'hawaii':'alaska'):lo>100?'guam':la<24&&lo>-72?'carib':'conus';
+const $r={map:null,key:'',L:null,F:[],jobs:new Map(),area:null,mode:load('rain.radar','future')==='past'?'past':'future',i:0,play:null,run:true,at:0,busy:false},RAD=(la,lo)=>lo<-140?(la<30?'hawaii':'alaska'):lo>100?'guam':la<24&&lo>-72?'carib':'conus';
 const rurl=(reg,q)=>`https://opengeo.ncep.noaa.gov/geoserver/${reg}/${reg}_bref_qcd/ows?service=WMS&version=1.3.0&request=${q}`;
 const near=()=>innerWidth<700?6.2:7;
 function tint(){const e=document.createElement('i');document.body.append(e);const rgb=v=>{e.style.color=`var(${v})`;return getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number)},o={};for(const k of['bg','surf','ink','mut','acc'])o[k]=rgb('--'+k);e.remove();
@@ -429,8 +429,8 @@ function look(){const c=tint(),v='map',line=(id,layer,filter,color,width,more={}
 async function radar(){if(!data)return;const p=data.place,reg=RAD(p.lat,p.lon),key=[document.documentElement.dataset.theme,matchMedia('(prefers-color-scheme:dark)').matches,reg].join();$('rplace').textContent=p.name;
   if($r.map&&$r.key===key){$r.map.resize();if($r.p!==pid()){$r.p=pid();$r.map.jumpTo({center:[p.lon,p.lat],zoom:near()});$r.dot.setLngLat([p.lon,p.lat])}sweep();return}
   if($r.busy)return;$r.busy=true;say('Loading radar…');
-  try{if(!$r.L){const c=document.createElement('link');c.rel='stylesheet';c.href='maplibre-gl.css';document.head.append(c);$r.L=await import('./maplibre-gl.mjs');paintbox($r.L)}await document.fonts.load('600 16px Geist').catch(()=>{});if($r.map){$r.map.remove();$r.map=null;$r.F=[];$r.at=0}
-    const m=new $r.L.Map({container:'map',style:look(),center:[p.lon,p.lat],zoom:near(),minZoom:3,maxZoom:11,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:120,pixelRatio:Math.min(devicePixelRatio||1,2)});m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.on('error',()=>{});m.on('sourcedata',tick);m.on('idle',tick);
+  try{if(!$r.L){const c=document.createElement('link');c.rel='stylesheet';c.href='maplibre-gl.css';document.head.append(c);$r.L=await import('./maplibre-gl.mjs');paintbox($r.L)}await document.fonts.load('600 16px Geist').catch(()=>{});if($r.map){$r.map.remove();$r.map=null;$r.F=[];$r.area=null;$r.at=0}
+    const m=new $r.L.Map({container:'map',style:look(),center:[p.lon,p.lat],zoom:near(),minZoom:3,maxZoom:11,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:120,pixelRatio:Math.min(devicePixelRatio||1,2)});m.touchZoomRotate.disableRotation();m.keyboard.disableRotation();m.on('error',()=>{});m.on('sourcedata',tick);m.on('idle',tick);m.on('moveend',tick);
     const d=document.createElement('div');d.className='rdot';$r.map=m;$r.key=key;$r.reg=reg;$r.p=pid();$r.dot=new $r.L.Marker({element:d}).setLngLat([p.lon,p.lat]).addTo(m);await new Promise((ok,no)=>{m.once('style.load',ok);setTimeout(()=>no(Error('slow')),15e3)});$r.plain=!brush;$('rkey').querySelector('i').style.background='linear-gradient(90deg,'+GLOW[$r.dark?'dark':'light'].slice(1).map(([v,r,g,b,o])=>`rgba(${r},${g},${b},${Math.max(.55,o/255)})`).join()+')';sweep()}
   catch(e){$r.L&&$r.map?.remove();$r.map=null;say('The radar map couldn’t load. Tap to try again.',1)}finally{$r.busy=false}}
 function say(t,again){const e=$('rmsg');e.textContent=t||'';e.hidden=!t;e.disabled=!again}
@@ -440,47 +440,62 @@ const GLOW={dark:[[7,70,92,255,0],[13,78,112,255,96],[19,38,150,255,160],[24,0,2
 function painter(){
   const SCALE={   // color -> strength (dBZ), for each source
     i:'-2 969fb3,-.5 939ab4,1 8791b1,2.5 7785ad,4 6b7ca9,5.5 5e72a6,7 4e66a1,8.5 425d9e,10 4467a5,11.5 4c7cb1,13 5598c2,14.5 5daccf,16 64c1dc,17.5 6ed6e8,19 51d6a1,20.5 3bd66c,22 11d116,23.5 10c315,25 0eb213,26.5 0da512,28 0c9811,29.5 0b870f,31 0a7b0d,32.5 096e0c,34 08610a,35.5 457c08,37 839c06,38.5 c0bc05,40 ffe200,41.5 ffce00,43 ffbf00,44.5 ffb000,46 ffa100,47.5 ff8e00,49 ff7f00,50.5 f10000,52 d50000,53.5 be0000,55 a90000,56.5 930000,58 770000,59.5 fff5ff,61 ffd4ff,62.5 ffb2ff,64 ff74ff,65.5 f655f7,67 ed35ef,68.5 e10be3,70 a300f7,73 7100dd',
-    n:'-7 cbceb4,-1 b0b6b4,1.5 949bb5,3.5 808cb0,5.5 7281ac,6.5 687aa9,8 5d71a6,11 5068a3,12.5 4660a0,14.5 486ea9,17 538dbc,18.5 5ba5ca,20 5cb5c6,21.5 59bdbd,22.5 57c6b4,24 53d2a7,25 4bd694,26 3ed677,27.5 30d65b,29.5 15d622,31 0ece14,32 0dc613,33.5 0daf12,35 0c9f11,36.5 0b880f,38.5 0a770d,40 0a6b0b,41.5 095e09,42 3a7807,43.5 6b9305,44 9dad04,45 cec802,46.5 ffe200,47.5 ffce00,48.5 ffb100,49.5 ff8e00,50.5 ff6a00,51.5 ff3500,52.5 ff0000,54 e00000,56 c80000,59 a00000,62 ffc9ff,66 f655f7,72 7100dd'},T={},P={},jobs=new Map();
+    n:'-7 cbceb4,-1 b0b6b4,1.5 949bb5,3.5 808cb0,5.5 7281ac,6.5 687aa9,8 5d71a6,11 5068a3,12.5 4660a0,14.5 486ea9,17 538dbc,18.5 5ba5ca,20 5cb5c6,21.5 59bdbd,22.5 57c6b4,24 53d2a7,25 4bd694,26 3ed677,27.5 30d65b,29.5 15d622,31 0ece14,32 0dc613,33.5 0daf12,35 0c9f11,36.5 0b880f,38.5 0a770d,40 0a6b0b,41.5 095e09,42 3a7807,43.5 6b9305,44 9dad04,45 cec802,46.5 ffe200,47.5 ffce00,48.5 ffb100,49.5 ff8e00,50.5 ff6a00,51.5 ff3500,52.5 ff0000,54 e00000,56 c80000,59 a00000,62 ffc9ff,66 f655f7,72 7100dd'},T={},P={},gone=new Set(),kept=new Map(),ORG=20037508.342789;
   for(const k in SCALE)T[k]={memo:new Map(),L:SCALE[k].split(',').map(x=>{const[v,c]=x.split(' '),n=parseInt(c,16);return[+v,n>>16,n>>8&255,n&255]})};
   const strength=(t,c)=>{let v=t.memo.get(c);if(v!==undefined)return v;const r=c>>16,g=c>>8&255,b=c&255;let best=1e9;   // nearest point on the color scale
     for(let i=1;i<t.L.length;i++){const p=t.L[i-1],q=t.L[i],dx=q[1]-p[1],dy=q[2]-p[2],dz=q[3]-p[3],k=Math.max(0,Math.min(1,((r-p[1])*dx+(g-p[2])*dy+(b-p[3])*dz)/(dx*dx+dy*dy+dz*dz||1))),d=(p[1]+k*dx-r)**2+(p[2]+k*dy-g)**2+(p[3]+k*dz-b)**2;if(d<best){best=d;v=p[0]+k*(q[0]-p[0])}}
     t.memo.set(c,v);return v};
   const table=stops=>{const o=new Uint32Array(1024),b=new Uint8Array(o.buffer);for(let i=0;i<1024;i++){const v=i/12;let k=1;while(k<stops.length-1&&v>stops[k][0])k++;const p=stops[k-1],q=stops[k],t=Math.max(0,Math.min(1,(v-p[0])/(q[0]-p[0])));for(let c=0;c<4;c++)b[i*4+c]=p[c+1]+t*(q[c+1]-p[c+1])}return o};
-  onmessage=async e=>{const m=e.data;if(m.stop){jobs.get(m.stop)?.abort();jobs.delete(m.stop);return}if(m.glow){for(const k in m.glow)P[k]=table(m.glow[k]);return}
-    const ac=new AbortController();jobs.set(m.id,ac);
-    try{const r=await fetch(m.url,{signal:ac.signal});if(!r.ok)throw Error('HTTP '+r.status);const im=await createImageBitmap(await r.blob()),w=im.width,h=im.height,cv=new OffscreenCanvas(w,h),x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=new Uint32Array(x.getImageData(0,0,w,h).data.buffer),t=T[m.src];
-      let a=new Float32Array(w*h),any=false;for(let i=0;i<d.length;i++){const c=d[i];if(c>>>24>40){a[i]=Math.max(0,strength(t,(c&255)<<16|(c&65280)|c>>16&255));any=true}}
-      const S=any?m.size:1,out=new Uint32Array(S*S);
-      if(any){let b=new Float32Array(w*h);for(let k=0;k<m.soft;k++){for(let y=0;y<h;y++){const o=y*w;b[o]=a[o];for(let i=1;i<w-1;i++)b[o+i]=(a[o+i-1]+2*a[o+i]+a[o+i+1])/4;b[o+w-1]=a[o+w-1]}   // edges stay put so neighboring tiles meet
-          for(let y=0;y<h;y++){const o=y*w,z=y===0||y===h-1;for(let i=0;i<w;i++)a[o+i]=z?b[o+i]:(b[o-w+i]+2*b[o+i]+b[o+w+i])/4}}
-        const lut=P[m.look],f=w/S;for(let y=0;y<S;y++){const sy=(y+.5)*f-.5,y0=Math.max(0,Math.min(h-2,Math.floor(sy))),y1=y0+1,ty=sy-y0;for(let i=0;i<S;i++){const sx=(i+.5)*f-.5,x0=Math.max(0,Math.min(w-2,Math.floor(sx))),x1=x0+1,tx=sx-x0,v=(a[y0*w+x0]*(1-tx)+a[y0*w+x1]*tx)*(1-ty)+(a[y1*w+x0]*(1-tx)+a[y1*w+x1]*tx)*ty;out[y*S+i]=lut[Math.max(0,Math.min(1023,v*12|0))]}}}
-      const bmp=await createImageBitmap(new ImageData(new Uint8ClampedArray(out.buffer),S,S));postMessage({id:m.id,bmp},[bmp])}
-    catch(x){postMessage({id:m.id,err:String(x&&x.message||x)})}finally{jobs.delete(m.id)}}}
+  const read=async(u,t)=>{const r=await fetch(u);if(!r.ok)throw Error('HTTP '+r.status);const im=await createImageBitmap(await r.blob()),w=im.width,h=im.height,x=new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=new Uint32Array(x.getImageData(0,0,w,h).data.buffer),a=new Uint8Array(w*h);
+    for(let i=0;i<d.length;i++){const c=d[i];if(c>>>24>40)a[i]=Math.max(0,strength(t,(c&255)<<16|(c&65280)|c>>16&255)*3)}return{w,h,a}};   // strength in thirds of a dBZ
+  const tile=(u,t)=>{let p=kept.get(u);if(p)kept.delete(u);else p=read(u,t).catch(e=>{kept.delete(u);throw e});kept.set(u,p);if(kept.size>260)kept.delete(kept.keys().next().value);return p};
+  onmessage=async e=>{const m=e.data;if(m.stop){gone.add(m.stop);return}if(m.glow){for(const k in m.glow)P[k]=table(m.glow[k]);return}
+    try{const[x0,y0,x1,y1]=m.box,t=T[m.src];let w,h,a,ox=0,oy=0,sx=1,sy=1;   // ox, oy: where the picture starts inside the grid; sx, sy: grid cells per picture
+      if(m.src==='n'){const g=await read(m.url,t);w=g.w;h=g.h;a=Float32Array.from(g.a);sx=w;sy=h}
+      else{const n=256*2**m.z,X=v=>(v+ORG)/(2*ORG)*n,Y=v=>(ORG-v)/(2*ORG)*n,l=Math.floor(X(x0))-4,o=Math.floor(Y(y1))-4;w=Math.ceil(X(x1))+4-l;h=Math.ceil(Y(y0))+4-o;ox=X(x0)-l;oy=Y(y1)-o;sx=X(x1)-X(x0);sy=Y(y0)-Y(y1);a=new Float32Array(w*h);const jobs=[];
+        for(let ty=Math.max(0,o>>8);ty<=Math.min(2**m.z-1,o+h-1>>8);ty++)for(let tx=Math.max(0,l>>8);tx<=Math.min(2**m.z-1,l+w-1>>8);tx++)jobs.push(tile(m.url.replace('{z}',m.z).replace('{x}',tx).replace('{y}',ty),t).then(g=>{const bx=tx*256-l,by=ty*256-o;for(let y=Math.max(0,-by);y<256&&y+by<h;y++){const q=Math.max(0,-bx),r=Math.min(256,w-bx);if(r>q)a.set(g.a.subarray(y*256+q,y*256+r),(y+by)*w+q+bx)}}));await Promise.all(jobs)}
+      if(gone.delete(m.id))return;
+      let b=new Float32Array(w*h);for(let k=0;k<m.soft;k++){for(let y=0;y<h;y++){const o=y*w;b[o]=a[o];b[o+w-1]=a[o+w-1];for(let i=1;i<w-1;i++)b[o+i]=(a[o+i-1]+2*a[o+i]+a[o+i+1])/4}for(let y=1;y<h-1;y++){const o=y*w;for(let i=0;i<w;i++)a[o+i]=(b[o-w+i]+2*b[o+i]+b[o+w+i])/4}}
+      const W=m.size[0],H=m.size[1],out=new Uint32Array(W*H),lut=P[m.look],XS=new Int32Array(W),TX=new Float32Array(W);for(let i=0;i<W;i++){const v=Math.max(0,Math.min(w-1.001,ox+(i+.5)/W*sx-.5));XS[i]=v|0;TX[i]=v-XS[i]}
+      for(let y=0;y<H;y++){const v=Math.max(0,Math.min(h-1.001,oy+(y+.5)/H*sy-.5)),r=(v|0)*w,q=r+w,ty=v-(v|0);for(let i=0;i<W;i++){const x=XS[i],tx=TX[i],z=(a[r+x]*(1-tx)+a[r+x+1]*tx)*(1-ty)+(a[q+x]*(1-tx)+a[q+x+1]*tx)*ty;out[y*W+i]=lut[Math.min(1023,z*4|0)]}}
+      const bmp=await createImageBitmap(new ImageData(new Uint8ClampedArray(out.buffer),W,H));postMessage({id:m.id,bmp},[bmp])}
+    catch(x){gone.delete(m.id);postMessage({id:m.id,err:String(x&&x.message||x)})}}}
 let brush=null,job=0;const waiting=new Map();
-function paintbox(L){if(brush!==null)return;brush=false;if(typeof OffscreenCanvas==='undefined')return;   // very old phones get the plain picture
+function paintbox(L){if(brush!==null)return;brush=false;if(typeof OffscreenCanvas==='undefined')return;   // very old phones get plain radar and no forecast
   try{brush=new Worker(URL.createObjectURL(new Blob(['('+painter+')()'],{type:'text/javascript'})));brush.postMessage({glow:GLOW});brush.onmessage=e=>{const w=waiting.get(e.data.id);waiting.delete(e.data.id);if(w)e.data.bmp?w[0]({data:e.data.bmp}):w[1](Error(e.data.err))}}catch{brush=false}
-  if(brush)L.addProtocol('pp',({url},ac)=>new Promise((ok,no)=>{const[,src,look,u]=url.match(/^pp:\/\/(\w)\/(\w+)\/(.*)$/),id=++job;waiting.set(id,[ok,no]);ac?.signal?.addEventListener('abort',()=>{brush.postMessage({stop:id});if(waiting.delete(id))no(Object.assign(Error('stopped'),{name:'AbortError'}))});brush.postMessage({id,src,look,url:'https://'+u,soft:src==='i'?3:1,size:src==='i'?384:512})}))}
-const inks=(src,u)=>brush?`pp://${src}/${$r.dark?'dark':'light'}/${u.replace('https://','')}`:u;
+  if(brush)L.addProtocol('pp',({url},ac)=>new Promise((ok,no)=>{const m=$r.jobs.get(url),id=++job;if(!m)return no(Error('late'));$r.jobs.delete(url);waiting.set(id,[ok,e=>{lose(m.f);no(e)}]);ac?.signal?.addEventListener('abort',()=>{if(waiting.delete(id)){brush.postMessage({stop:id});no(Object.assign(Error('stopped'),{name:'AbortError'}))}});brush.postMessage({id,...m.job})}))}
+/* a picture that didn't arrive is left out, so a gap never looks like dry weather */
+function lose(f){const k=$r.F.indexOf(f);if(k<0)return;if($r.F.length<2){say('That picture didn’t load. Tap to try again.',1);return}const now=$r.F[$r.i];$r.F=$r.F.filter(x=>x!==f);const m=$r.map;setTimeout(()=>{if(m===$r.map&&m.getSource(f.id)&&!$r.F.some(x=>x.id===f.id)){m.removeLayer(f.id);m.removeSource(f.id)}},0);$('rseek').max=Math.max(1,$r.F.length-1);at(now===f?Math.min(k,$r.F.length-1):$r.F.indexOf(now));start()}
+/* the area to paint: what's on screen plus a margin, so small drags are already covered */
+function area(){const m=$r.map,b=m.getBounds(),K=20037508.342789,X=l=>l/180*K,Y=l=>Math.log(Math.tan((90+Math.max(-85,Math.min(85,l)))*Math.PI/360))/Math.PI*K,z=m.getZoom(),v=[X(b.getWest()),Y(b.getSouth()),X(b.getEast()),Y(b.getNorth())],c=$r.area;
+  if(c&&Math.abs(c.z-z)<.8&&v[0]>=c.box[0]&&v[1]>=c.box[1]&&v[2]<=c.box[2]&&v[3]<=c.box[3])return c;const mx=(v[2]-v[0])*.25,my=(v[3]-v[1])*.2,box=[v[0]-mx,Math.max(-K,v[1]-my),v[2]+mx,Math.min(K,v[3]+my)].map(Math.round),e=m.getContainer(),L=x=>x/K*180,T=y=>Math.atan(Math.exp(y/K*Math.PI))*360/Math.PI-90;
+  return $r.area={z,n:($r.area?.n||0)+1,box,css:[e.clientWidth*1.5,e.clientHeight*1.4],at:[[L(box[0]),T(box[3])],[L(box[2]),T(box[3])],[L(box[2]),T(box[1])],[L(box[0]),T(box[1])]]}}
 /* ---------- which pictures: live radar first, then NOAA's HRRR storm model as far ahead as it goes (or the last hour of radar) ---------- */
 const IEM='https://mesonet.agron.iastate.edu/',HRRR=(run,min)=>`${IEM}cache/tile.py/1.0.0/hrrr::REFD-F${String(min).padStart(4,'0')}-${new Date(run).toISOString().replace(/\D/g,'').slice(0,12)}/`;
-const ahead=()=>$r.reg==='conus'&&$r.mode!=='past';
+const ahead=()=>$r.reg==='conus'&&$r.mode!=='past'&&!!brush;
 async function runsAhead(){if($r.M&&Date.now()-$r.M.at<6*6e4)return $r.M;const j=await get(IEM+'data/gis/images/4326/hrrr/refd_1080.json',{cache:'no-cache'}),run=Date.parse(j.model_init_utc);if(!(Date.now()-run<9*HR))throw Error('old');if($r.M?.run===run&&Date.now()-$r.M.far<9*HR){$r.M.at=Date.now();return $r.M}
   let far=0;for(let k=0,r=Math.floor((Date.now()-2*HR)/(6*HR))*6*HR;k<4&&!far;k++,r-=6*HR)if(await fetch(HRRR(r,2880)+'3/2/3.png').then(x=>x.ok,()=>false))far=r;   // the last run that looks 48 hours out
   return $r.M={at:Date.now(),run,far}}
-const shot=t=>({t:Date.parse(t),id:'r'+t,live:true,src:'n',size:512,max:8,url:rurl($r.reg,`GetMap&layers=${$r.reg}_bref_qcd&styles=&format=image/png8&transparent=true&crs=EPSG:3857&width=512&height=512&bbox={bbox-epsg-3857}&time=${t}`)});
+const shot=t=>({t:Date.parse(t),id:'r'+t,live:true});
 async function sweep(){const m=$r.map;if(!m||where()!=='radar')return;if(Date.now()-$r.at<9e4&&$r.shown===ahead()){start();return}$r.at=Date.now();const fut=ahead(),turn=$r.turn=($r.turn||0)+1;let all,M=null,bad='';
   [all,M]=await Promise.all([get(rurl($r.reg,'GetCapabilities'),{text:1}).then(x=>x.match(/<Dimension name="time"[^>]*>([^<]*)/)[1].split(',').map(t=>t.trim()).filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b))).catch(()=>null),fut?runsAhead().catch(()=>null):null]);if(!all?.length)all=null;
   if($r.turn!==turn||$r.map!==m)return;if(where()!=='radar'){$r.at=0;return}
   if(!all&&!M||!fut&&!all){$r.at=0;if(!$r.F.length||$r.shown!==fut)say('NOAA isn’t answering. Tap to try again.',1);clearTimeout($r.next);$r.next=setTimeout(sweep,3e4);return}
   const now=Date.now(),F=[];
   if(!fut){const pick=[all.at(-1)];for(let k=all.length-2;k>=0&&pick.length<13;k--)if(Date.parse(pick[0])-Date.parse(all[k])>=5*6e4-2e4)pick.unshift(all[k]);const last=Date.parse(pick.at(-1));F.push(...pick.filter(t=>last-Date.parse(t)<63*6e4).map(shot))}
-  else{if(all)F.push(shot(all.at(-1)));if(M)for(let t=Math.ceil((now+12*6e4)/(HR/2))*HR/2;;){const run=t<=M.run+18*HR?M.run:M.far&&t<=M.far+48*HR?M.far:0;if(!run)break;const min=(t-run)/6e4;F.push({t,id:'h'+run/HR+'_'+min,src:'i',size:1024,max:7,url:HRRR(run,min)+'{z}/{x}/{y}.png'});const d=t-now;t=d<2*HR?t+HR/2:(Math.floor(t/HR)+1)*HR;if(d>15*HR&&t/HR%2)t+=HR}else bad='The storm model isn’t answering, so this is only what’s on radar now.'}
-  const was=$r.F[$r.i],same=$r.shown===fut,keep=new Set(F.map(f=>f.id));for(const f of $r.F)if(!keep.has(f.id)&&m.getSource(f.id)){m.removeLayer(f.id);m.removeSource(f.id)}
+  else{if(all)F.push(shot(all.at(-1)));if(M)for(let t=Math.ceil((now+12*6e4)/(HR/2))*HR/2;;){const run=t<=M.run+18*HR?M.run:M.far&&t<=M.far+48*HR?M.far:0;if(!run)break;const min=(t-run)/6e4;F.push({t,id:'h'+run/HR+'_'+min,url:HRRR(run,min)+'{z}/{x}/{y}.png'});const d=t-now;t=d<2*HR?t+HR/2:(Math.floor(t/HR)+1)*HR;if(d>15*HR&&t/HR%2)t+=HR}else bad='The storm model isn’t answering, so this is only what’s on radar now.'}
+  const was=$r.F[$r.i],same=$r.shown===fut,keep=new Set(F.map(f=>f.id)),had=new Map($r.F.map(f=>[f.id,f.n]));for(const f of F)f.n=had.get(f.id);for(const f of $r.F)if(!keep.has(f.id)&&m.getSource(f.id)){m.removeLayer(f.id);m.removeSource(f.id)}
   $r.F=F;$r.shown=fut;$('rseek').max=Math.max(1,F.length-1);$('rnote').textContent=bad;$('rnote').hidden=!bad;$('rmode').hidden=$r.reg!=='conus';
   at(!same||!was?(fut?0:F.length-1):$r.run||!was?Math.min($r.i,F.length-1):F.reduce((b,f,k)=>Math.abs(f.t-was.t)<Math.abs(F[b].t-was.t)?k:b,0));clearTimeout($r.next);$r.next=setTimeout(sweep,12e4);tick();start()}
-function hang(f){const m=$r.map;if(m.getSource(f.id))return;m.addSource(f.id,{type:'raster',tileSize:f.size,maxzoom:f.max,tiles:[inks(f.src,f.url)]});m.addLayer({id:f.id,type:'raster',source:f.id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:220},'raster-fade-duration':0,'raster-resampling':'linear'}},'state')}
+function hang(f){const m=$r.map,A=area(),src=m.getSource(f.id);if(f.n===A.n&&src)return;f.n=A.n;let url,job;const[w,h]=A.css,look=$r.dark?'dark':'light';
+  if(f.live){const k=Math.min(1,1300/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);url=rurl($r.reg,`GetMap&layers=${$r.reg}_bref_qcd&styles=&format=image/png8&transparent=true&crs=EPSG:3857&width=${W}&height=${H}&bbox=${A.box.join()}&time=${f.id.slice(1)}`);job={src:'n',look,url,box:A.box,soft:1,size:[W,H]}}
+  else{const z=Math.max(3,Math.min(7,Math.round(A.z-1))),k=2**(A.z-z+1)/2.5;job={src:'i',look,url:f.url,box:A.box,z,soft:2,size:[Math.round(w/k),Math.round(h/k)]}}
+  if(brush){url=`pp://${f.id}/${A.n}/${++job_n}`;$r.jobs.set(url,{f,job})}
+  if(src){src.updateImage({url,coordinates:A.at});return}
+  m.addSource(f.id,{type:'image',url,coordinates:A.at});m.addLayer({id:f.id,type:'raster',source:f.id,paint:{'raster-opacity':0,'raster-opacity-transition':{duration:220},'raster-fade-duration':0,'raster-resampling':'linear'}},'state')}
+let job_n=0;
 /* load a few pictures at a time, starting from the one on screen */
-function tick(){if($r.tk)return;$r.tk=setTimeout(()=>{$r.tk=0;const m=$r.map;if(!m||where()!=='radar'||!$r.F.length)return;let busy=0;const n=$r.F.length;for(let k=0;k<n&&busy<5;k++){const f=$r.F[$r.shown?($r.i+k)%n:($r.i-k+n)%n];if(!m.getSource(f.id)){hang(f);busy++}else if(!m.isSourceLoaded(f.id))busy++}
+function tick(){if($r.tk)return;$r.tk=setTimeout(()=>{$r.tk=0;const m=$r.map;if(!m||where()!=='radar'||!$r.F.length)return;let busy=0;const n=$r.F.length;area();for(let k=0;k<n&&busy<4;k++){const f=$r.F[$r.shown?($r.i+k)%n:($r.i-k+n)%n];if(!m.getSource(f.id)||f.n!==$r.area?.n){hang(f);busy++}else if(!m.isSourceLoaded(f.id))busy++}
   const f=$r.F[$r.i];if(m.getSource(f.id)&&m.isSourceLoaded(f.id))say('')},90)}
 function at(i){const m=$r.map,f=$r.F[i];if(!f)return;$r.i=i;hang(f);for(const x of $r.F)if(m.getLayer(x.id))m.setPaintProperty(x.id,'raster-opacity',x===f?($r.plain?.8:1):0);
   const tz=data.tz,now=Date.now(),d=(f.t-now)/6e4,o={timeZone:tz,hour:'numeric'};if(f.t%HR>6e4)o.minute='2-digit';if(f.live)o.minute='2-digit';const day=dkey(f.t)===dkey(now)?'':new Date(f.t).show('en-US',{timeZone:tz,weekday:'short'})+' ',when=day+new Date(f.t).show('en-US',o),old=Math.max(0,Math.round(-d)),
