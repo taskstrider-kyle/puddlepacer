@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=30.1;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=30.2;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -687,21 +687,32 @@ function month(n){const[y,m]=mon.split('-').map(Number),d=new Date(y,m-1+n,1);mo
 $('prev').onclick=()=>month(-1);$('next').onclick=()=>month(1);
 function warn(t){$('warn').hidden=!t;$('warn').textContent=t||''}
 function chips(){const box=$('saved'),had=[...box.children].map(b=>b.title),city=p=>p.name.replace(/, [A-Z]{2}$/,'');box.style.display=saved.length>1?'':'none';
-  box.replaceChildren(...saved.map(p=>{const b=document.createElement('button'),c=city(p),st=document.createElement('span');b.type='button';b.title=p.name;b.setAttribute('aria-label',p.name);st.textContent=p.name.slice(c.length);if(saved.filter(q=>city(q)===c).length>1)st.className='need';b.append(c,st);b.setAttribute('aria-pressed',p.name===place.name);b.onclick=()=>go(p);return b}));
+  box.replaceChildren(...saved.map(p=>{const b=document.createElement('button'),c=city(p),st=document.createElement('span');b.type='button';b.title=p.name;b.setAttribute('aria-label',p.name);st.textContent=p.name.slice(c.length);if(saved.filter(q=>city(q)===c).length>1)st.className='need';b.append(c,st);b.setAttribute('aria-pressed',p.name===place.name);b.onclick=()=>p.name===ME?locate():go(p);return b}));
   if(had.length>1&&!had.includes(saved[0].name)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const b of box.children)b.animate([{transform:`translateX(${-box.firstChild.offsetWidth-8}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}
 
-async function refresh(){const my=++seq,p=place;try{const d=await fetchAll(p);if(my!==seq)return;if(!d.nb&&data?.nb&&data.place.name===d.place.name&&Date.now()-data.nb.run<8*HR){d.nb=data.nb;d.src=data.src}if(!d.al&&data?.al&&data.place.name===d.place.name)d.al=data.al;data=d;save('rain.data',d);if(where()==='radar')radar();document.body.classList.remove('busy');warn('');draw();record();fetchFell();look2();if(where()==='week')week();
+async function refresh(){const my=++seq,p=place;try{const d=await fetchAll(p);if(my!==seq)return;const same=data&&data.place.name===p.name&&data.place.lat===p.lat&&data.place.lon===p.lon;if(!d.nb&&data?.nb&&same&&Date.now()-data.nb.run<8*HR){d.nb=data.nb;d.src=data.src}if(!d.al&&data?.al&&same)d.al=data.al;data=d;save('rain.data',d);if(where()==='radar')radar();document.body.classList.remove('busy');warn(lost);draw();record();fetchFell();look2();if(where()==='week')week();
     if(!d.nb)warn('Hourly timing didn’t load, so totals are split evenly across hours. Retrying soon.')}
   catch(e){if(my!==seq)return;document.body.classList.remove('busy');$('wload').textContent='Couldn’t load the 14-day forecast. It will retry in 5 minutes.';if(data&&data.place.name!==p.name){const n=p.name;place=data.place;save('rain.place',place);if(undo){saved=undo;undo=null;save('rain.saved',saved)}chips();draw();warn(e.status===404?`The National Weather Service has no forecast for ${n}. US locations only.`:`Couldn’t load ${n}. Still showing ${place.name}.`)}
-    else if(data){draw();warn('Couldn’t update. Showing the forecast from '+new Date(data.at).show('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+'.')}
+    else if(data){draw();warn(p.name===ME&&apart(p,data.place)>=1?'You moved, but the new forecast didn’t load. This is for your last spot.':'Couldn’t update. Showing the forecast from '+new Date(data.at).show('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+'.')}
     else{$('status').textContent='';warn(e.status===404?'The National Weather Service has no forecast for that spot. US locations only.':'Couldn’t load the forecast. Check your connection. It will retry in 5 minutes.')}}}
-function go(p){undo=saved;place=p;save('rain.place',p);saved=[p,...saved.filter(s=>s.name!==p.name)].slice(0,KEEP);   // newest first; the oldest drops off
+function go(p,note=''){finding++;lost=note;undo=saved;place=p;save('rain.place',p);saved=[p,...saved.filter(s=>s.name!==p.name)].slice(0,KEEP);   // newest first; the oldest drops off
   save('rain.saved',saved);chips();
-  if(!data)$('place').textContent=p.name;document.body.classList.add('busy');$('status').textContent=`Loading ${p.name}…`;warn('');refresh()}
+  if(!data)$('place').textContent=p.name;document.body.classList.add('busy');$('status').textContent=`Loading ${p.name}…`;warn(note);refresh()}
+/* ---------- My location: always where the phone is now ----------
+   Tapping it, or the location button, looks up the spot again. While it's the open place it also checks when the app opens or comes back and every 5 minutes, but only if location is already allowed. */
+const ME='My location',mine=()=>saved.find(x=>x.name===ME),spot=o=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(g=>ok({name:ME,lat:g.coords.latitude,lon:g.coords.longitude}),no,o):no({code:9}));
+const apart=(a,b)=>Math.hypot((a.lat-b.lat)*111,(a.lon-b.lon)*111*Math.cos(a.lat*Math.PI/180)),steady=p=>{const s=mine();return s&&apart(s,p)<1?s:p};   // under 1 km is GPS wobble, not a move
+let finding=0,lost='',checked=0;
+async function locate(){const n=++finding;document.body.classList.add('busy');$('status').textContent='Finding you…';warn('');
+  try{const p=await spot({timeout:12e3});if(n===finding){checked=Date.now();go(steady(p))}}
+  catch(e){if(n!==finding)return;const s=mine();if(s)return go(s,(e.code===1?'Location is blocked':'Couldn’t find you')+', so this is the last spot I had.');
+    document.body.classList.remove('busy');if(data)draw();warn(e.code===9?'Your browser can’t share location. Search instead.':e.code===1?'Location is blocked. Search by ZIP instead.':'Couldn’t find you. Try again, or search by ZIP.')}}
+async function follow(){if(place.name!==ME||document.hidden||where()==='radar'||Date.now()-checked<6e4)return;checked=Date.now();const n=finding;
+  try{if((await navigator.permissions.query({name:'geolocation'})).state!=='granted')return;const p=await spot({timeout:12e3,maximumAge:3e4});if(n!==finding||place.name!==ME)return;if(apart(place,p)>=1)go(p);else if(lost){lost='';warn('')}}catch{}}
 
 $('f').onsubmit=async e=>{e.preventDefault();const q=$('q').value;if(!q.trim())return;warn('');try{const p=await find(q);$('q').value='';$('q').blur();go(p)}
   catch(x){warn(x.message==='format'?'Type a ZIP, or a city and state like “Renovo, PA”.':x.status===404?'Couldn’t find that place. Try its ZIP code.':'Location search isn’t responding. Try again in a minute.')}};
-$('gps').onclick=()=>{if(!navigator.geolocation)return warn('Your browser can’t share location. Search instead.');navigator.geolocation.getCurrentPosition(g=>go({name:'My location',lat:g.coords.latitude,lon:g.coords.longitude}),()=>warn('Location is blocked. Search by ZIP instead.'))};
+$('gps').onclick=locate;
 /* ---------- color themes ---------- */
 const THEMES=[['night','Night','#1b2f86,#0b1030','#6bf6ff,#2b7bff','#060814'],['rain','Rain','#2f86ff,#0a3bc9','#fff,#94e4ff','#edf4ff'],['forest','Forest','#0c8f58,#043f2c','#f0ff7a,#5fe08a','#ecfaf0'],['sunset','Sunset','#e03a6d,#4d1478','#fff08a,#ff9142','#fff2ec'],['bold','Bold','#1c1c1c,#000','#fff94d,#ffd000','#fff']];
 function theme(t,first){const x=THEMES.find(a=>a[0]===t)||THEMES[0];document.documentElement.dataset.theme=x[0];document.querySelector('meta[name=theme-color]').content=x[0]==='rain'&&matchMedia('(prefers-color-scheme:dark)').matches?'#07122a':x[4];if(!first)save('rain.theme',x[0]);
@@ -716,7 +727,7 @@ const PAGES={rain:'home',radar:'radar',week:'week14',calendar:'calendar',options
 if('scrollRestoration'in window.history)window.history.scrollRestoration='manual';
 function page(){const w=where();if(cur==='radar'&&w!=='radar')still();cur=w;for(const k in PAGES)$(PAGES[k]).hidden=k!==w;document.querySelectorAll('#tabs a').forEach(a=>a.dataset.p===w?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   scrollTo(0,0);cancelAnimationFrame(page.r);clearTimeout(page.t);
-  page.r=requestAnimationFrame(()=>page.t=setTimeout(()=>{if(w==='calendar')calendar();else if(w==='week')week();else if(w==='radar')radar();else if(data&&hrs.length&&w==='rain')look2();scrollTo(0,0)}))}
+  page.r=requestAnimationFrame(()=>page.t=setTimeout(()=>{if(w==='calendar')calendar();else if(w==='week')week();else if(w==='radar')radar();else if(data&&hrs.length&&w==='rain')look2();follow();scrollTo(0,0)}))}
 const keepPlace=()=>save('rain.page',cur);addEventListener('pagehide',keepPlace);
 function show(p){if(p===cur){scrollTo(0,0);return}view=p;if(p!=='rain'&&!window.history.state?.away)window.history.pushState({away:1},'');page()}   // one history entry at most, so Back returns to Rain
 document.querySelectorAll('#tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.p)});addEventListener('popstate',()=>show(fromHash()||'rain'));
@@ -729,10 +740,10 @@ $('install').onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();return}$(
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('ver').textContent=VER.toFixed(1);chips();const old=load('rain.data',null);if(old?.place?.name===place.name){data=old;draw()}
 view=fromHash()||(PAGES[load('rain.page',null)]?load('rain.page',null):'rain');if(location.hash)window.history.replaceState(window.history.state,'',location.pathname);
-page();refresh();setInterval(refresh,5*6e4);
+page();refresh();follow();setInterval(()=>{refresh();follow()},5*6e4);
 setInterval(()=>{if(Math.floor(Date.now()/HR)*HR!==shown)draw();else drift()},1000);setInterval(()=>{numbers();look2()},15000);
 let vw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==vw){vw=innerWidth;draw()}});
 let looked=Date.now();async function newer(){if(Date.now()-looked<5*6e4||!location.protocol.startsWith('http'))return;looked=Date.now();try{const m=(await get('./',{text:1,cache:'no-cache'})).match(/const VER=(\d+(?:\.\d)?)/);if(m&&+m[1]>VER){keepPlace();location.reload()}}catch{}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){keepPlace();still()}else{newer();if(where()==='radar')radar();draw();look2();if(!data||Date.now()-data.at>6e4)refresh()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keepPlace();still()}else{newer();if(where()==='radar')radar();draw();look2();if(!data||Date.now()-data.at>6e4)refresh();follow()}});
 }
 </script></body></html>
