@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=30.4;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=30.5;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -479,8 +479,9 @@ async function radar(){if(!data)return;const p=data.place,reg=RAD(p.lat,p.lon),k
   catch(e){$r.L&&$r.map?.remove();$r.map=null;say('The radar map couldn’t load. Tap to try again.',1)}finally{$r.busy=false}}
 function say(t,again){const e=$('rmsg');e.textContent=t||'';e.hidden=!t;e.disabled=!again}
 /* ---------- radar colors: read how strong each pixel is, smooth it, and paint it in PuddlePacer's own colors. Runs in its own thread so taps stay quick. ---------- */
-const GLOW={dark:[[7,70,92,255,0],[13,78,112,255,96],[19,38,150,255,160],[24,0,208,255,198],[29,0,248,196,214],[34,72,255,96,226],[39,214,255,48,236],[43,255,212,28,242],[48,255,120,32,247],[53,255,38,104,251],[60,222,64,255,255],[70,255,240,255,255]],
-  light:[[7,86,120,255,0],[13,92,146,255,120],[19,30,124,255,178],[24,0,160,240,208],[29,0,190,150,220],[34,44,190,44,230],[39,250,208,0,238],[43,255,160,0,243],[48,255,86,20,248],[53,236,12,92,252],[60,168,20,224,255],[70,72,0,112,255]]};
+/* strength (dBZ) to color. Kept close to NOAA's own scale so nothing looks heavier than it is: under about 20 is a faint haze because it often dries up before it lands (4 in 10 of 106 airports under it were dry, Dec 24, 2026), blue is light, green is steady, yellow and up is heavy. */
+const GLOW={dark:[[11,110,125,170,0],[16,105,125,175,30],[20,85,120,190,72],[23,52,112,215,132],[27,25,140,250,188],[31,0,190,240,210],[35,20,222,140,222],[39,90,238,66,231],[42.5,205,245,45,239],[46,255,212,28,243],[50.5,255,120,32,248],[55,255,38,104,252],[62,222,64,255,255],[70,255,240,255,255]],
+  light:[[11,105,125,170,0],[16,105,125,175,36],[20,85,115,185,80],[23,48,105,215,138],[27,15,115,240,188],[31,0,160,225,210],[35,0,185,110,221],[39,50,188,40,231],[42.5,185,210,15,237],[46,250,196,0,242],[50.5,255,86,20,247],[55,236,12,92,252],[62,168,20,224,255],[70,72,0,112,255]]};
 function painter(){
   const SCALE={   // color -> strength (dBZ): the storm model's pictures, then NOAA's radar
     i:'-2 969fb3,-.5 939ab4,1 8791b1,2.5 7785ad,4 6b7ca9,5.5 5e72a6,7 4e66a1,8.5 425d9e,10 4467a5,11.5 4c7cb1,13 5598c2,14.5 5daccf,16 64c1dc,17.5 6ed6e8,19 51d6a1,20.5 3bd66c,22 11d116,23.5 10c315,25 0eb213,26.5 0da512,28 0c9811,29.5 0b870f,31 0a7b0d,32.5 096e0c,34 08610a,35.5 457c08,37 839c06,38.5 c0bc05,40 ffe200,41.5 ffce00,43 ffbf00,44.5 ffb000,46 ffa100,47.5 ff8e00,49 ff7f00,50.5 f10000,52 d50000,53.5 be0000,55 a90000,56.5 930000,58 770000,59.5 fff5ff,61 ffd4ff,62.5 ffb2ff,64 ff74ff,65.5 f655f7,67 ed35ef,68.5 e10be3,70 a300f7,73 7100dd',
