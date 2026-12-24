@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=30.6;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=30.7;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -662,9 +662,9 @@ function tell(f){const i=$r.F.indexOf(f);if(i<0)return;
     ago=f.live?(old<1?'just now':old+' min ago'):d<45?'in '+Math.max(5,Math.round(d/5)*5)+' min':'in '+String(Math.round(d/30)/2).replace('.5','½')+(d<75?' hour':' hours'),last=f.live&&(i===$r.F.length-1||$r.shown),live=last&&old<15,tag=!f.live?'Forecast':live?'Live':last?'Delayed':'Past hour';
   $('rtime').textContent=when;$('rago').textContent=ago;$('rseek').value=i;$('rseek').setAttribute('aria-valuetext',when+', '+ago);$('rseek').style.setProperty('--at',(i/Math.max(1,$r.F.length-1)*100)+'%');$('rlive').className=live?'on':f.live?'':'fc';$('rlive').lastChild.textContent=tag}
 function start(){clearTimeout($r.play);$('rplay').setAttribute('aria-label',$r.run?'Pause':'Play');$('rplay').classList.toggle('run',$r.run);const F=$r.F;if(!$r.run||where()!=='radar'||document.hidden||F.length<2)return;
-  /* Future: time runs smoothly at half an hour every 2 seconds. Past hour: one picture after another. */
-  const end=F.length-1,go=(i,from)=>{const n=i+1,f=F[n];if($r.F!==F||!$r.run||where()!=='radar'||document.hidden)return;if(n>end||!f.pic)return next(i===end?2500:200);const ms=$r.shown?Math.max(90,(f.t-Math.max(F[i].t,F[i].pic?.t0||0))/(HR/2)*2000):0;if(at(n,ms,from,t=>n<end?go(n,t):next(2500))){tick();return}tick();next(n===end?2500:$r.shown?2000:650)},
-    next=ms=>{clearTimeout($r.play);$r.play=setTimeout(()=>{if($r.F!==F||!$r.run)return;if($r.i>=end){if(!F[0].pic){next(200);return}at(0);next($r.shown?2000:650)}else go($r.i,performance.now())},ms)};if($r.view?.a&&$r.view.then)return;next($r.i===end?2500:$r.i===0?1500:200)}   // still on its way to the next stop: it carries on from there
+  /* Future: time runs smoothly at half an hour every 3 seconds. Past hour: one picture a second. */
+  const end=F.length-1,go=(i,from)=>{const n=i+1,f=F[n];if($r.F!==F||!$r.run||where()!=='radar'||document.hidden)return;if(n>end||!f.pic)return next(i===end?2500:200);const ms=$r.shown?Math.max(90,(f.t-Math.max(F[i].t,F[i].pic?.t0||0))/(HR/2)*3000):0;if(at(n,ms,from,t=>n<end?go(n,t):next(2500))){tick();return}tick();next(n===end?2500:$r.shown?2000:1000)},
+    next=ms=>{clearTimeout($r.play);$r.play=setTimeout(()=>{if($r.F!==F||!$r.run)return;if($r.i>=end){if(!F[0].pic){next(200);return}at(0);next($r.shown?2000:1000)}else go($r.i,performance.now())},ms)};if($r.view?.a&&$r.view.then)return;next($r.i===end?2500:$r.i===0?1500:200)}   // still on its way to the next stop: it carries on from there
 function still(){clearTimeout($r.play);clearTimeout($r.next);cancelAnimationFrame($r.gl);const v=$r.view;if(v?.a){$r.view={a:null,b:v.b,k:1};tell(v.b)}}   // stop drawing at once, so the page being opened gets all the phone's attention
 function modes(){document.querySelectorAll('#rmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$r.mode))}
 $('rmode').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===$r.mode)return;$r.mode=b.dataset.m;save('rain.radar',$r.mode);modes();still();$r.at=0;$r.run=!matchMedia('(prefers-reduced-motion:reduce)').matches;say('Loading…');sweep()};modes();
