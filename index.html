@@ -57,7 +57,7 @@ input:not([type=checkbox]){flex:1;font:inherit;padding:0 16px;height:48px;border
 #tot b{display:block;color:var(--ink);font-size:clamp(18px,5.3vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.2}#tot .wet{background:linear-gradient(160deg,var(--k1),var(--k2));border-color:transparent;color:#ffffffe0}#tot .wet b{color:#fff}
 #later{margin-top:12px;color:var(--mut)}
 #more2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:20px}#more2 h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mut)}#more2 strong{font-size:19px;letter-spacing:-.02em;line-height:1.3;display:block}
-#fell{display:flex;gap:28px}#fell div{font-size:14px;color:var(--mut)}#fell b{display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.15}#chgc.up strong{color:var(--acc)}
+#fell{font-size:28px;font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.15}#chgc.up strong{color:var(--acc)}
 footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.busy #tot,.busy #more2,.busy #when,.busy #soon{opacity:.35}
 #tabs{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;width:min(500px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:26px;background:var(--surf);touch-action:manipulation;user-select:none;-webkit-user-select:none;border:1px solid var(--line);box-shadow:0 14px 40px #00000040}
 #tabs a{display:grid;justify-items:center;gap:1px;padding:7px 0 6px;border-radius:20px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:500}#tabs a[aria-current]{background:linear-gradient(135deg,var(--k1),var(--k2));color:#fff;font-weight:650}#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
@@ -98,8 +98,8 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <div id="saved"></div><div id="soon" hidden><p id="soonh" role="status"></p><div id="soonp" role="img"><div id="soonb"></div><div id="soonl"><span>Heavy</span><span>Medium</span><span>Light</span></div><div id="soonx"><span>Now</span><span>15 <small>min</small></span><span>30</span><span>45+</span></div></div></div><p id="when" role="status"></p><p id="wsub"></p></header>
 <main><section><h2>Hour by hour</h2></section><div id="field"><div class="g full" style="top:47px"><b data-us='1"' data-si="25 mm">1"</b></div><div class="g half" style="top:134px"><b data-us='.50"' data-si="12.5 mm">.50"</b></div><div id="scroll" tabindex="0" aria-label="Hourly rain, swipe for later hours"><div id="lane"><div id="bars"></div><div id="bands" aria-hidden="true"></div><div id="now"><b>Now</b></div></div></div></div>
 <section><h2>Total rain expected in the next</h2><div id="tot"></div><p id="later"></p>
-<div id="more2"><div class="card" id="highc" hidden><h3>How high could it go?</h3><p id="hwin"></p><div id="hrow"><div><b id="hmid"></b>Forecast</div><div><b id="hhi"></b>High end</div></div><div id="htrack"><i id="hbar"></i></div><p class="mut" id="hsub"></p></div><div class="card" id="fellc" hidden><h3>Already fell</h3><div id="fell"></div><p class="mut" id="fellt"></p></div><div class="card" id="chgc" hidden><h3>Forecast change</h3><strong id="chg"></strong><p class="mut" id="chgt"></p></div></div></section></main>
-<footer class="mut"><p id="fnone"></p><p id="key"></p><p id="src"></p><p>Forecast only. Actual rain can differ, especially in thunderstorms.</p></footer></div>
+<div id="more2"><div class="card" id="highc" hidden><h3>How high could it go?</h3><p id="hwin"></p><div id="hrow"><div><b id="hmid"></b>Forecast</div><div><b id="hhi"></b>High end</div></div><div id="htrack"><i id="hbar"></i></div><p class="mut" id="hsub"></p></div><div class="card" id="fellc" hidden><h3>Today’s rain so far</h3><div id="fell"></div><p class="mut" id="fellt"></p></div><div class="card" id="chgc" hidden><h3>Today’s forecast changed</h3><strong id="chg"></strong><p class="mut" id="chgt"></p></div></div></section></main>
+<footer class="mut"><p id="fnone"></p><p id="key"></p><p id="src"></p></footer></div>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
 <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd84a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9a6"/><stop offset="1" stop-color="#e6b23c"/></linearGradient>
 <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e3ebfd"/><stop offset="1" stop-color="#93a7da"/></linearGradient><linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a9b8de"/><stop offset="1" stop-color="#6074ab"/></linearGradient>
@@ -141,7 +141,7 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <h2>Units</h2><div class="seg" role="group" aria-label="Units"></div>
 <h2>Color theme</h2><div class="themes"></div>
 <div id="inst" hidden><h2>Put it on your home screen</h2><button id="install" type="button">Install app</button><p id="how" role="status" hidden></p></div>
-<h2>Where the numbers come from</h2><p>Rain, radar and flood alerts are from NOAA and the National Weather Service. Past rain is from the PRISM Climate Group. Days 8 to 14 are from <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). PuddlePacer isn’t affiliated with any of them.</p>
+<h2>Where the numbers come from</h2><p>Rain, radar and flood alerts are from NOAA and the National Weather Service. Past rain is from the PRISM Climate Group, and today’s so far is from NOAA and Iowa State University. Days 8 to 14 are from <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). PuddlePacer isn’t affiliated with any of them.</p>
 <p>Future radar is a best guess, and its small details are simulated. Use the Rain page for amounts. The next-45-minutes card comes from live radar, which can miss a light drizzle.</p>
 <h2>How accurate is it?</h2><p>I tested day-ahead forecasts against three rain gauges in central Pennsylvania, from June 2024 to December 2026. On wet days this method missed by about <span data-us='¼"' data-si="6 mm">¼"</span> on average. That’s slightly better than the National Weather Service forecast alone, and about the same as NOAA’s blend.</p>
 <p>When it called for <span data-us='¾"' data-si="19 mm">¾"</span> or more in a day, 4 times out of 5 less rain fell than forecast. I haven’t tested it in other parts of the country.</p>
@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=30.2;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=30.3;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -362,18 +362,29 @@ function record(){const now=Date.now(),id=pid(),all=load('rain.snaps2',{}),a=(al
   const log=load('rain.log2',{}),L=log[id]||{};   // last forecast made before each 24 hours that the calendar's past days cover (12Z to 12Z), filed under the day it starts
   for(let d=new Date(new Date(now).toISOString().slice(0,10)+'T12:00Z').getTime();d<now+72*HR;d+=24*HR){if(d-24*HR<now)continue;const w=hrs.filter(h=>h.t>=d-24*HR&&h.t<d);if(w.length===24)L[new Date(d-24*HR).toISOString().slice(0,10)]=+w.reduce((x,h)=>x+h.v,0).toFixed(2)}
   const ks=Object.keys(L).sort();while(ks.length>400)delete L[ks.shift()];delete log[id];log[id]=L;for(const k of Object.keys(log).slice(0,-10))delete log[k];save('rain.log2',log)}
-function changed(){const now=Date.now(),old=(load('rain.snaps2',{})[pid()]||[]).find(x=>now-x.at>=2*HR&&now-x.at<=30*HR);$('chgc').hidden=true;if(!old)return;
-  const end=Math.min(old.t+old.v.length*HR,hrs.at(-1).t+HR),from=hrs[0].t,was=old.v.reduce((x,v,i)=>{const t=old.t+i*HR;return t>=from&&t<end?x+v:x},0),is=hrs.reduce((x,h)=>h.t<end?x+h.v:x,0);
-  if(end-from<6*HR||Math.max(was,is)<.1)return;const d=is-was;$('chgc').hidden=false;$('chgc').className='card'+(d>=.1?' up':'');
-  $('chg').textContent=Math.abs(d)<.1?`Holding steady at ${amt(is)}`:`${d>0?'Up':'Down'} from ${amt(was)} to ${amt(is)}`;$('chgt').textContent=`Since ${clock(old.at)}, for rain through ${clock(end)}.`}
+/* today's total, midnight to midnight: what fell so far plus what's still forecast, against the last forecast made before midnight (or the first one made today). Only shown when it moved by .1" or more. */
+function changed(){$('chgc').hidden=true;const w=today(),now=Date.now(),start=dawn(),S=(load('rain.snaps2',{})[pid()]||[]).filter(x=>now-x.at<=30*HR),old=S.findLast(x=>x.at<start)||S[0];if(!w||!old||now-old.at<2*HR)return;
+  const d=dkey(now),first=hrs[0].t,from=Math.max(start,old.t),said=t=>{const x=S.findLast(x=>t>=x.t&&t<x.t+x.v.length*HR);return x?x.v[Math.round((t-x.t)/HR)]:0};
+  let is=upto(w,w.thru),was=from>start?upto(w,from):0;for(let t=w.thru;t<from;t+=HR)was+=said(t);for(let t=w.thru;dkey(t)===d;t+=HR)is+=t<first?said(t):hrs[Math.round((t-first)/HR)]?.v||0;for(let t=from;dkey(t)===d;t+=HR)was+=old.v[Math.round((t-old.t)/HR)]||0;
+  const c=is-was;if(Math.abs(c)<.0995)return;$('chgc').hidden=false;$('chgc').className='card'+(c>0?' up':'');
+  $('chg').textContent=`${c>0?'Up':'Down'} from ${amt(was)} to ${amt(is)}`;$('chgt').textContent=`Total for today, compared with ${old.at<start?'last night’s':'the '+clock(old.at)} forecast.`}
 
-/* ---------- rain that already fell ---------- */
+/* ---------- today's rain so far, from midnight ----------
+   The National Weather Service's hourly rain record (Stage IV: radar corrected with rain gauges, served by Iowa State) runs an hour or two behind, so NOAA's radar totals (MRMS) fill in the hours since.
+   Checked at 100 airports on Dec 24, 2026: typically within .07" where about half an inch had fallen. The Northwest has no hourly record (all zeros), so when radar disagrees with a dry record, radar counts. */
 let wetg=null;
-async function fetchFell(){const id=pid(),iso=n=>new Date(Date.now()-n*24*HR).toISOString().slice(0,10);if(wetg?.id===id&&Date.now()-wetg.at<HR)return;const mine=wetg={id,at:Date.now(),d:wetg?.id===id?wetg.d:null};
-  try{const j=await get('https://data.rcc-acis.org/GridData?params='+encodeURIComponent(JSON.stringify({loc:data.place.lon.toFixed(4)+','+data.place.lat.toFixed(4),grid:'21',sdate:iso(9),edate:iso(0),elems:[{name:'pcpn'}]})));mine.d=j.data}catch{mine.at-=HR-3e5}fell()}
-function fell(){if(!data)return;const ok=wetg?.id===pid()&&wetg.d;let n=ok?wetg.d.length:0;while(n&&!(wetg.d[n-1][1]>=0))n--;const g=k=>{const x=wetg.d.slice(n-k,n);return x.length===k&&x.every(r=>r[1]>=0)?x.reduce((a,r)=>a+r[1],0):null};
-  if(!ok||n<7||g(7)==null){$('fellc').hidden=true;return}$('fellc').hidden=false;$('fell').innerHTML=`<div><b>${amt(g(3))}</b>3 days</div><div><b>${amt(g(7))}</b>7 days</div>`;
-  $('fellt').textContent=`Counted back from ${clock(Date.parse(wetg.d[n-1][0]+'T12:00Z'))}, the latest available.`}
+const dawn=()=>{let t=Math.floor(Date.now()/HR)*HR;const d=dkey(t);while(dkey(t-HR)===d)t-=HR;return t},today=()=>wetg?.id===pid()&&wetg.d===dkey(Date.now())?wetg.ok:null;
+const last=(L,n)=>{for(let i=1;i<L.length;i++)if(n<=L[i][0]){const[a,x]=L[i-1],[b,y]=L[i];return x+Math.max(0,y-x)*(n-a)/(b-a)}return L.at(-1)[1]};   // radar total for the last n hours
+const upto=(w,t)=>{let v=0;for(let i=0;i<w.H.length&&w.start+i*HR<t;i++)v+=w.H[i];return t>w.end?v+last(w.L,(w.thru-w.end)/HR)-last(w.L,(w.thru-Math.min(t,w.thru))/HR):v};
+async function fetchFell(){const id=pid(),d=dkey(Date.now()),p=data.place;if(wetg?.id===id&&wetg.d===d&&Date.now()-wetg.at<12*6e4)return;const mine=wetg={id,d,at:Date.now(),ok:wetg?.id===id&&wetg.d===d?wetg.ok:null},start=dawn(),K=20037508.342789;
+  const[a,b]=await Promise.allSettled([get('https://mesonet.agron.iastate.edu/json/stage4.py?'+new URLSearchParams({lat:p.lat.toFixed(4),lon:p.lon.toFixed(4),valid:d,tz:data.tz})),
+    get('https://mapservices.weather.noaa.gov/raster/rest/services/obs/mrms_qpe/ImageServer/getSamples?'+new URLSearchParams({f:'json',geometryType:'esriGeometryPoint',geometry:JSON.stringify({x:Math.round(p.lon/180*K),y:Math.round(Math.log(Math.tan((90+p.lat)*Math.PI/360))/Math.PI*K),spatialReference:{wkid:102100}}),mosaicRule:JSON.stringify({mosaicMethod:'esriMosaicNone',where:'category=1'}),returnFirstValueOnly:'false',outFields:'idp_subset,idp_validendtime'}))]);
+  if(wetg!==mine)return;let H=[],end=start;const by={};for(const r of a.value?.data||[]){const t=Date.parse(r.end_valid);if(r.precip_in==null||t!==end+HR)break;H.push(r.precip_in);end=t}
+  for(const x of b.value?.samples||[]){const n=+(x.attributes?.idp_subset||'').match(/(\d+)H$/)?.[1],v=parseFloat(x.value);if(n<=24&&v>=0)(by[x.attributes.idp_validendtime]??=[[0,0]]).push([n,v/MM])}
+  const T=Object.keys(by).map(Number).sort((x,y)=>y-x);T.forEach(t=>by[t].sort((x,y)=>x[0]-y[0]));const pick=()=>T.find(t=>t>end&&by[t].at(-1)[0]>=(t-end)/HR),dry=T.find(t=>t>start&&by[t].at(-1)[0]>=(t-start)/HR);
+  if(H.length&&!H.some(v=>v>0)&&dry&&last(by[dry],(dry-start)/HR)-last(by[dry],Math.max(0,dry-end)/HR)>=.05){H=[];end=start}
+  const t=pick(),thru=t||end;if(thru>start)mine.ok={start,end,H,thru,L:t?by[t]:[[0,0]]};if(a.reason||b.reason||!T.length)mine.at-=9*6e4;fell();changed()}
+function fell(){if(!data)return;const w=today();$('fellc').hidden=!w;if(!w)return;$('fell').textContent=amt(upto(w,w.thru));$('fellt').textContent=`Measured through ${clock(w.thru)}.`}
 
 /* ---------- alert settings ---------- */
 const al={on:true,amt:.5,hrs:12,...load('rain.alert',{})};
