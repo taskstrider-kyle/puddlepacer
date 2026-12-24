@@ -146,7 +146,7 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <h2>How accurate is it?</h2><p>I tested day-ahead forecasts against three rain gauges in central Pennsylvania, from June 2024 to December 2026. On wet days this method missed by about <span data-us='¼"' data-si="6 mm">¼"</span> on average. That’s slightly better than the National Weather Service forecast alone, and about the same as NOAA’s blend.</p>
 <p>When it called for <span data-us='¾"' data-si="19 mm">¾"</span> or more in a day, 4 times out of 5 less rain fell than forecast. I haven’t tested it in other parts of the country.</p>
 <h2>Flood alerts</h2><p>Flood watches, warnings and advisories come from the National Weather Service. PuddlePacer can’t reach you while it’s closed, so keep your phone’s emergency alerts on.</p>
-<h2>Your privacy</h2><p>No account, ads or tracking. Your places and theme stay on this device. <a href="privacy.html">Privacy policy</a></p><p class="mut">Version <span id="ver"></span></p></section></main></div>
+<h2>Your privacy</h2><p>No account, ads or tracking. Your places and theme stay on this device. <a href="privacy.html">Privacy policy</a></p><p class="mut"><span id="ver"></span></p></section></main></div>
 <nav id="tabs" aria-label="Pages"><a href="#rain" data-p="rain"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10 20V8M15 20V4M20 20v-9"/></svg>Rain</a><a href="#radar" data-p="radar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l6.3-6.3"/></svg>Radar</a><a href="#week" data-p="week"><svg viewBox="0 0 24 24"><circle cx="16.5" cy="7.5" r="3"/><path d="M16.5 1.6v.9M22.4 7.5h-.9M20.7 3.3l-.7.7M7 20h9.5a4 4 0 0 0 .3-8 5.6 5.6 0 0 0-10.7-.6A4.4 4.4 0 0 0 7 20z"/></svg>14 days</a><a href="#calendar" data-p="calendar"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v4M16 3v4"/></svg>Calendar</a><a href="#options" data-p="options"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</a></nav>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wt" hidden><div><h1 id="wt">Pick your color</h1><p class="mut">You can change it anytime in Settings.</p><div class="themes big"></div><button id="start" type="button">Continue</button></div></div>
 <script>
@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=30.5;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=30.6;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
