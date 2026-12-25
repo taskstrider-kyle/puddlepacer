@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=30.9;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=31.0;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -310,6 +310,11 @@ const span=(a,b)=>{const x=clock(a).split(' '),y=clock(b).split(' ');const dx=/d
 /* Rain "starts" at the first hour with a 30% chance or better, shown as a 3-hour window. Checked against the Williamsport airport for all of 2026: the start fell in the window about 7 times in 10.
    The first hour with .01" or more, used before, was within an hour only about 1 time in 3. A window stays put until the forecast moves outside it: over 30 storms it changed on 6% of hourly updates instead of 29%. */
 const tight=(a,b)=>'between '+span(a,b).replace(/^(\d+)\u00a0(AM|PM) and (\d+)\u00a0\2/,'$1 and $3\u00a0$2');
+/* how much snow, in words: a range once it's more than an inch, because one exact number days ahead would only look accurate */
+function depth(v){if(si()){const c=v*2.54;return c<.25?'A dusting at most':c<1?'Less than 1 cm':c<1.5?'About 1 cm':`${Math.round(c*.7)} to ${Math.round(c*1.3)} cm`}
+  if(v<.1)return'A dusting at most';if(v<.45)return'Less than half an inch';if(v<.75)return'About half an inch';if(v<1.4)return'About 1 inch';const m=Math.round(v);return v<5.5?`${Math.max(1,m-1)} to ${m+1} inches`:`${Math.round(v*.8)} to ${Math.round(v*1.25)} inches`}
+/* the National Weather Service's own snow forecast for one stretch of hours. It comes in blocks of up to 6 hours: any block the snow touches counts, less what has already gone by. */
+function snowfall(a,b){const now=Date.now();if(!data.sn?.length)return null;return data.sn.reduce((x,k)=>{const e=k.s+k.n*HR;return e>a&&k.s<b&&e>now?x+k.v/25.4*Math.min(1,(e-Math.max(now,k.s))/(k.n*HR)):x},0)}
 function timing(){const now=Date.now(),end=hrs.at(-1).t+HR,wet=h=>h.p!=null?h.p>=30:h.v>=.005,i=hrs.findIndex(wet),R=nearby(),here=R&&(R.wet||R.start!=null),say=(a,b)=>{if($('when').textContent!==a)$('when').textContent=a;$('wsub').textContent=b};
   if(i<0){const maybe=R?.maybe!=null||hrs.some(h=>h.p>=15||h.v>=.005);say(here?'No more rain likely after that':maybe?'No rain likely':'No rain in sight',(maybe?'A stray shower is possible. ':'')+(maybe?'':`The forecast is dry through ${clock(end)}.`));return}
   let j=i;for(let k=i;k<hrs.length&&k-j<=6;k++)if(wet(hrs[k]))j=k;                                  // gaps of 6 hours or less are one rain
@@ -318,9 +323,12 @@ function timing(){const now=Date.now(),end=hrs.at(-1).t+HR,wet=h=>h.p!=null?h.p>
   const last=z.p==null&&z.est?z.be:z.t+HR;n.z=Math.abs(last-old.z)<=HR&&old.z>now?old.z:last;
   const three=t=>hrs.reduce((x,h)=>h.t>=t&&h.t<t+3*HR?x+h.v:x,0),top=ev.reduce((m,h)=>three(h.t)>three(m)+1e-9?h.t:m,a.t);n.k=old.k+3*HR>now&&old.k>=a.t-HR&&old.k<=z.t&&three(old.k)>=.8*three(top)?old.k:top;
   if(hrs.some(h=>h.p!=null)){delete all[k];all[k]=n;for(const x of Object.keys(all).slice(0,-8))delete all[x];save('rain.say',all)}
-  const soon=a.t<=now+2*HR,wetNow=R?here:a.t<=now,done=n.z>=end?`after ${clock(end)}, when the forecast ends`:`by about ${clock(n.z)}`,p=[];
-  const head=wetNow?(soon?(R?.stop!=null?`More ${w.toLowerCase()}`:w)+(n.z>=end?` likely past ${clock(end)}`:` likely until about ${clock(n.z)}`):`Steadier ${w.toLowerCase()} likely starts ${tight(n.a,n.b)}`):now>=n.a?`${w} likely starts by ${clock(n.b)}`:`${w} likely starts ${tight(n.a,n.b)}`;
-  if(ev.length>4&&three(n.k)>=.05)p.push('Heaviest '+tight(n.k,n.k+3*HR));if(!(wetNow&&soon))p.push((p.length?'d':'D')+'one '+done);say(head,p.length?p.join(', ')+'.':'')}
+  const soon=a.t<=now+2*HR,wetNow=R?here:a.t<=now,past=n.z>=end,fall=snowfall(a.t,z.t+HR),p=[];
+  const head=wetNow?(soon?(R?.stop!=null?`More ${w.toLowerCase()}`:w)+(past?` likely past ${clock(end)}`:` likely until about ${clock(n.z)}`):`Steadier ${w.toLowerCase()} likely starts ${tight(n.a,n.b)}`):now>=n.a?`${w} likely starts by ${clock(n.b)}`:`${w} likely starts ${tight(n.a,n.b)}`;
+  const much=fall!=null&&(snow||fall>=.45),peak=ev.length>4&&three(n.k)>=.05?'eaviest '+tight(n.k,n.k+3*HR):'',tail=!(wetNow&&soon);
+  if(much)p.push(depth(fall)+(snow?(wetNow&&fall>=.1?' more':''):' of snow mixed in')+(past?` by ${clock(end)}`:''));
+  if(tail&&!past)p.push(peak?`H${peak}, done by about ${clock(n.z)}`:`Done by about ${clock(n.z)}`);else if(peak)p.push('H'+peak);
+  if(tail&&past)p.push(`Likely still ${snow?'snowing':'raining'} ${much&&!peak?'then':'at '+clock(end)}, when the forecast ends`);say(head,p.length?p.join('. ')+'.':'')}
 
 /* ---------- the next 45 minutes: live radar around this spot, moved the way it has been moving ----------
    Checked on 14 past storms: right about rain or no rain 45 minutes out about 8 times in 10, and the start was within 10 minutes 7 times in 10.
