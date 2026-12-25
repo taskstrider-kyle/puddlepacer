@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=31.1;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=31.2;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -218,22 +218,26 @@ const miles=(a,b,c,d)=>Math.hypot((a-c)*69,(b-d)*69*Math.cos(a*Math.PI/180));
 /* ---------- amounts: the average of the NWS forecast for the spot and the NOAA blend at the closest airport ----------
    Checked against three central PA rain gauges, June 2024 to Dec 2026: the average had a smaller error than the NWS forecast alone. */
 const NEAR=25;
-function average(bl,six){const B=6*HR;let out=bl.map(b=>({...b}));
-  for(const b of out)if(b.n>6&&b.n%6===0){const w=six.filter(q=>q.end-B>=b.s&&q.end<=b.s+b.n*HR);if(w.length===b.n/6)b.v=(b.v+w.reduce((a,q)=>a+q.v,0))/2}
+/* The airport blend mostly misses snow bands off the Great Lakes. Where the National Weather Service expects real snow (a quarter inch or more in 6 hours, chance 40% or better) and the blend has less than half its amount, the Weather Service's amount is used alone. */
+const banded=(b,sn,pop)=>{const m=b.s+b.n/2*HR,k=during(sn,m);return!!k&&k.v/25.4/k.n*6>=.25&&(during(pop,m)?.v||0)>=40};
+function average(bl,six,sn,pop){const B=6*HR;let out=bl.map(b=>({...b}));
+  for(const b of out)if(b.n>6&&b.n%6===0){const w=six.filter(q=>q.end-B>=b.s&&q.end<=b.s+b.n*HR);if(w.length===b.n/6){const o=w.reduce((a,q)=>a+q.v,0);if(!(o<b.v/2&&banded(b,sn,pop)))b.v=(b.v+o)/2}}
   for(const q of six){const L=out.filter(b=>b.n<=6&&b.s>=q.end-B&&b.s+b.n*HR<=q.end);if(L.reduce((a,b)=>a+b.n,0)!==6)continue;
-    const w=L.reduce((a,b)=>a+b.v,0),t=(w+q.v)/2;for(const b of L)b.v=w>0?b.v*t/w:t*b.n/6}
+    const w=L.reduce((a,b)=>a+b.v,0),t=(w+q.v)/2;if(q.v<w/2&&L.every(b=>banded(b,sn,pop)))continue;for(const b of L)b.v=w>0?b.v*t/w:t*b.n/6}
   return out}
 
 /* ---------- combine: the total for each block, and the NOAA hourly forecast for which hour it falls in ---------- */
-function combine(bl,snowBl,nb,from){const map=new Map((nb?.hours||[]).map(h=>[h.t,h])),out=[];
+function combine(bl,snowBl,nb,from,pop){const map=new Map((nb?.hours||[]).map(h=>[h.t,h])),out=[];
   for(let t=from;t<from+72*HR;t+=HR){const b=bl.find(b=>t>=b.s&&t<b.s+b.n*HR),h=map.get(t);let v,est=false,bs=t,be=t+HR;
     if(!b&&!h)break;
     if(!b)v=h.q;else{const hs=Array.from({length:b.n},(_,i)=>map.get(b.s+i*HR)),have=hs.filter(Boolean),sum=have.reduce((a,x)=>a+x.q,0),full=have.length===b.n;
-      if(h&&full&&sum>0&&b.v<=4*sum)v=h.q*b.v/sum;
+      const band=b.v>0&&banded(b,snowBl,pop),r=band&&full?Math.min(1,sum/b.v):0;
+      if(h&&band){v=(r>0?h.q*b.v/sum*r:0)+b.v/b.n*(1-r);est=r<.5&&v>=.005;if(est){bs=b.s;be=b.s+b.n*HR}}   // the less the hourly forecast sees of it, the more evenly it's spread
+      else if(h&&full&&sum>0&&b.v<=4*sum)v=h.q*b.v/sum;
       else if(h&&!full&&sum>0)v=h.q;
       else{v=b.v/b.n;est=v>=.005;if(est){bs=b.s;be=b.s+b.n*HR}}}
     const sb=snowBl.find(b=>t>=b.s&&t<b.s+b.n*HR);
-    out.push({t,v,est,bs,be,snow:h?h.snow:!!(sb&&sb.v>0),p:h?.p??null})}
+    out.push({t,v,est,bs,be,snow:h?h.snow||!!(sb&&b&&banded(b,snowBl,pop)):!!(sb&&sb.v>0),p:h?.p??null})}
   return out}
 
 let ports=null;   // airports.txt: every US airport that NOAA's hourly file covers, as ID|lat|lon|town
@@ -250,7 +254,7 @@ async function fetchAll(p){const ll=p.lat.toFixed(4)+','+p.lon.toFixed(4);
       if(st)await attempt(closest(st.features.map(f=>({id:f.properties.stationIdentifier,name:f.properties.name,d:miles(p.lat,p.lon,f.geometry.coordinates[1],f.geometry.coordinates[0])}))))}}
   let bl=blocks(grid.properties.quantitativePrecipitation,1/25.4),avg=false,hi=[];
   if(src&&src.d<=NEAR){const [a,b]=await Promise.all([run.nbs&&bulletin(run.nbs,src.id).catch(()=>null),run.nbp&&bulletin(run.nbp,src.id).catch(()=>null)]);
-    const six=a?under(a,'Q06'):[];if(six.length>5){bl=average(bl,six);avg=true}
+    const six=a?under(a,'Q06'):[];if(six.length>5){bl=average(bl,six,blocks(grid.properties.snowfallAmount,1),blocks(grid.properties.probabilityOfPrecipitation,1));avg=true}
     if(b){const mid=under(b,'Q24P5');hi=under(b,'Q24P9').map(x=>({end:x.end,hi:x.v,mid:mid.find(m=>m.end===x.end)?.v}))}}
   return{place:p,tz:pt.timeZone,bl,avg,hi,al,alOk:!!al,fu:pt.forecast,sky:blocks(grid.properties.skyCover,1),mx:tops(grid.properties.maxTemperature),sn:blocks(grid.properties.snowfallAmount,1),pop:blocks(grid.properties.probabilityOfPrecipitation,1),nb,src,at:Date.now(),issued:Date.parse(grid.properties.updateTime)}}
 
@@ -281,7 +285,7 @@ const left=h=>{const q=STEP(),f=Math.min(1,(h.t+HR-Date.now())/HR);return f>=1?h
 function parts(){const now=dkey(Date.now()),out=[],hour=t=>+new Date(t).show('en-US',{timeZone:data.tz,hour:'numeric',hourCycle:'h23'});
   for(const h of hrs){const d=dkey(h.t),k=Math.floor(hour(h.t)/6);let p=out.at(-1);if(p?.d!==d||p.k!==k){const w=new Date(h.t).show('en-US',{timeZone:data.tz,weekday:'short'});out.push(p={d,k,t:h.t,n:0,v:0,name:d===now?['Overnight','This morning','This afternoon','Tonight'][k]:[`Early ${w}`,`${w} morning`,`${w} afternoon`,`${w} night`][k]})}p.n++;p.v+=left(h)}
   return out}
-function draw(){if(!data)return;const now=Math.floor(Date.now()/HR)*HR,tz=data.tz;hrs=whole(combine(data.bl,data.sn,data.nb,now));
+function draw(){if(!data)return;const now=Math.floor(Date.now()/HR)*HR,tz=data.tz;hrs=whole(combine(data.bl,data.sn,data.nb,now,data.pop));
   const f=(t,o)=>new Date(t).show('en-US',{timeZone:tz,...o}),w=Math.max(42,(Math.min(innerWidth,1100)-12)/20),max=si()?25/MM:1,keep=$('scroll').scrollLeft;
   $('lane').style.setProperty('--w',w+'px');$('bars').w=w;$('bars').replaceChildren(...hrs.map((h,i)=>{const e=document.createElement('div'),z=h.v<.005,hr=f(h.t,{hour:'numeric'});
     e.className='h'+(z?' zero':'')+(h.est?' est':'')+(h.snow&&!z?' snow':'');
