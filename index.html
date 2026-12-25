@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=31.2;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=31.3;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -322,7 +322,9 @@ function snowfall(a,b){const now=Date.now();if(!data.sn?.length)return null;retu
 /* The hourly chances come from one airport and miss snow bands off the Great Lakes. When the National Weather Service itself expects real snow (a quarter inch or more in 6 hours, chance 40% or better), that hour counts as snow. */
 const during=(L,t)=>(L||[]).find(b=>t>=b.s&&t<b.s+b.n*HR),flakes=t=>{const b=during(data.sn,t);return!!b&&b.v/25.4/b.n*6>=.25&&(during(data.pop,t)?.v||0)>=40};
 function timing(){const now=Date.now(),end=hrs.at(-1).t+HR,wet=h=>h.p!=null?h.p>=30||flakes(h.t):h.v>=.005,i=hrs.findIndex(wet),R=nearby(),here=R&&(R.wet||R.start!=null),say=(a,b)=>{if($('when').textContent!==a)$('when').textContent=a;$('wsub').textContent=b};
-  if(i<0){const maybe=R?.maybe!=null||hrs.some(h=>h.p>=15||h.v>=.005);say(here?'No more rain likely after that':maybe?'No rain likely':'No rain in sight',(maybe?'A stray shower is possible. ':'')+(maybe?'':`The forecast is dry through ${clock(end)}.`));return}
+  /* Only what starts in the next 24 hours belongs here. Later days are on the 14 days page. */
+  if(i<0||hrs[i].t>=now+24*HR){const near=hrs.filter(h=>h.t<now+24*HR),cold=near.some(h=>h.snow),kind=cold?'rain or snow':'rain',stray=near.some(h=>h.p>=15||h.v>=.005);
+    say(here?`No more ${kind} likely after that`:`No ${kind} ${stray||R?.maybe!=null?'likely ':''}in the next 24 hours`,stray?`A stray ${cold?'shower or flurry':'shower'} is possible.`:here&&near.length?`Then dry through ${clock(near.at(-1).t+HR)}.`:'');return}
   let j=i;for(let k=i;k<hrs.length&&k-j<=6;k++)if(wet(hrs[k]))j=k;                                  // gaps of 6 hours or less are one rain
   const first=hrs.slice(i,j+1),snow=first.filter(h=>h.snow||flakes(h.t)).length>first.length/2;if(snow)while(j+1<hrs.length&&flakes(hrs[j+1].t))j++;
   const ev=hrs.slice(i,j+1),a=ev[0],z=ev.at(-1),w=snow?'Snow':'Rain',all=load('rain.say',{}),k=pid(),old=all[k]||{},n={};
