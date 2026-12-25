@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=31.0;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=31.1;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -252,7 +252,7 @@ async function fetchAll(p){const ll=p.lat.toFixed(4)+','+p.lon.toFixed(4);
   if(src&&src.d<=NEAR){const [a,b]=await Promise.all([run.nbs&&bulletin(run.nbs,src.id).catch(()=>null),run.nbp&&bulletin(run.nbp,src.id).catch(()=>null)]);
     const six=a?under(a,'Q06'):[];if(six.length>5){bl=average(bl,six);avg=true}
     if(b){const mid=under(b,'Q24P5');hi=under(b,'Q24P9').map(x=>({end:x.end,hi:x.v,mid:mid.find(m=>m.end===x.end)?.v}))}}
-  return{place:p,tz:pt.timeZone,bl,avg,hi,al,alOk:!!al,fu:pt.forecast,sky:blocks(grid.properties.skyCover,1),mx:tops(grid.properties.maxTemperature),sn:blocks(grid.properties.snowfallAmount,1),nb,src,at:Date.now(),issued:Date.parse(grid.properties.updateTime)}}
+  return{place:p,tz:pt.timeZone,bl,avg,hi,al,alOk:!!al,fu:pt.forecast,sky:blocks(grid.properties.skyCover,1),mx:tops(grid.properties.maxTemperature),sn:blocks(grid.properties.snowfallAmount,1),pop:blocks(grid.properties.probabilityOfPrecipitation,1),nb,src,at:Date.now(),issued:Date.parse(grid.properties.updateTime)}}
 
 /* ---------- flood watches and warnings, straight from the National Weather Service ---------- */
 const RANK=['Flash Flood Warning','Flood Warning','Flash Flood Statement','Flood Statement','Flood Advisory','Flash Flood Watch','Flood Watch'];
@@ -315,20 +315,25 @@ function depth(v){if(si()){const c=v*2.54;return c<.25?'A dusting at most':c<1?'
   if(v<.1)return'A dusting at most';if(v<.45)return'Less than half an inch';if(v<.75)return'About half an inch';if(v<1.4)return'About 1 inch';const m=Math.round(v);return v<5.5?`${Math.max(1,m-1)} to ${m+1} inches`:`${Math.round(v*.8)} to ${Math.round(v*1.25)} inches`}
 /* the National Weather Service's own snow forecast for one stretch of hours. It comes in blocks of up to 6 hours: any block the snow touches counts, less what has already gone by. */
 function snowfall(a,b){const now=Date.now();if(!data.sn?.length)return null;return data.sn.reduce((x,k)=>{const e=k.s+k.n*HR;return e>a&&k.s<b&&e>now?x+k.v/25.4*Math.min(1,(e-Math.max(now,k.s))/(k.n*HR)):x},0)}
-function timing(){const now=Date.now(),end=hrs.at(-1).t+HR,wet=h=>h.p!=null?h.p>=30:h.v>=.005,i=hrs.findIndex(wet),R=nearby(),here=R&&(R.wet||R.start!=null),say=(a,b)=>{if($('when').textContent!==a)$('when').textContent=a;$('wsub').textContent=b};
+/* The hourly chances come from one airport and miss snow bands off the Great Lakes. When the National Weather Service itself expects real snow (a quarter inch or more in 6 hours, chance 40% or better), that hour counts as snow. */
+const during=(L,t)=>(L||[]).find(b=>t>=b.s&&t<b.s+b.n*HR),flakes=t=>{const b=during(data.sn,t);return!!b&&b.v/25.4/b.n*6>=.25&&(during(data.pop,t)?.v||0)>=40};
+function timing(){const now=Date.now(),end=hrs.at(-1).t+HR,wet=h=>h.p!=null?h.p>=30||flakes(h.t):h.v>=.005,i=hrs.findIndex(wet),R=nearby(),here=R&&(R.wet||R.start!=null),say=(a,b)=>{if($('when').textContent!==a)$('when').textContent=a;$('wsub').textContent=b};
   if(i<0){const maybe=R?.maybe!=null||hrs.some(h=>h.p>=15||h.v>=.005);say(here?'No more rain likely after that':maybe?'No rain likely':'No rain in sight',(maybe?'A stray shower is possible. ':'')+(maybe?'':`The forecast is dry through ${clock(end)}.`));return}
   let j=i;for(let k=i;k<hrs.length&&k-j<=6;k++)if(wet(hrs[k]))j=k;                                  // gaps of 6 hours or less are one rain
-  const ev=hrs.slice(i,j+1),a=ev[0],z=ev.at(-1),snow=ev.filter(h=>h.snow).length>ev.length/2,w=snow?'Snow':'Rain',all=load('rain.say',{}),k=pid(),old=all[k]||{},n={};
-  [n.a,n.b]=a.t>=old.a&&a.t<old.b&&old.b>now?[old.a,old.b]:a.p==null&&a.est?[a.bs,a.be]:[a.t-HR,a.t+2*HR];
+  const first=hrs.slice(i,j+1),snow=first.filter(h=>h.snow||flakes(h.t)).length>first.length/2;if(snow)while(j+1<hrs.length&&flakes(hrs[j+1].t))j++;
+  const ev=hrs.slice(i,j+1),a=ev[0],z=ev.at(-1),w=snow?'Snow':'Rain',all=load('rain.say',{}),k=pid(),old=all[k]||{},n={};
+  [n.a,n.b]=a.t>=old.a&&a.t<old.b&&old.b>now?[old.a,old.b]:a.p==null&&a.est?[a.bs,a.be]:a.p!=null&&a.p<15?[during(data.sn,a.t).s,during(data.sn,a.t).s+during(data.sn,a.t).n*HR]:[a.t-HR,a.t+2*HR];   // known only from a 6-hour block: say the whole block
   const last=z.p==null&&z.est?z.be:z.t+HR;n.z=Math.abs(last-old.z)<=HR&&old.z>now?old.z:last;
   const three=t=>hrs.reduce((x,h)=>h.t>=t&&h.t<t+3*HR?x+h.v:x,0),top=ev.reduce((m,h)=>three(h.t)>three(m)+1e-9?h.t:m,a.t);n.k=old.k+3*HR>now&&old.k>=a.t-HR&&old.k<=z.t&&three(old.k)>=.8*three(top)?old.k:top;
+  /* "likely" only when the chance is above 50%, otherwise "possible". Once it says likely it takes a drop below 45% to change back, so it doesn't flip on every update. */
+  const odds=Math.max(...ev.map(h=>h.p??0),...(data.pop||[]).filter(b=>b.s<z.t+HR&&b.s+b.n*HR>a.t).map(b=>b.v)),sure=!data.pop?.length||odds>50||(!!old.l&&n.a===old.a&&odds>=45);n.l=sure;
   if(hrs.some(h=>h.p!=null)){delete all[k];all[k]=n;for(const x of Object.keys(all).slice(0,-8))delete all[x];save('rain.say',all)}
   const soon=a.t<=now+2*HR,wetNow=R?here:a.t<=now,past=n.z>=end,fall=snowfall(a.t,z.t+HR),p=[];
-  const head=wetNow?(soon?(R?.stop!=null?`More ${w.toLowerCase()}`:w)+(past?` likely past ${clock(end)}`:` likely until about ${clock(n.z)}`):`Steadier ${w.toLowerCase()} likely starts ${tight(n.a,n.b)}`):now>=n.a?`${w} likely starts by ${clock(n.b)}`:`${w} likely starts ${tight(n.a,n.b)}`;
+  const head=wetNow?(soon?(R?.stop!=null?`More ${w.toLowerCase()}`:w)+(past?` likely past ${clock(end)}`:` likely until about ${clock(n.z)}`):`Steadier ${w.toLowerCase()} ${sure?'likely starts':'possible, starting'} ${tight(n.a,n.b)}`):now>=n.a?`${w} ${sure?'likely starts':'possible'} by ${clock(n.b)}`:`${w} ${sure?'likely starts':'possible, starting'} ${tight(n.a,n.b)}`;
   const much=fall!=null&&(snow||fall>=.45),peak=ev.length>4&&three(n.k)>=.05?'eaviest '+tight(n.k,n.k+3*HR):'',tail=!(wetNow&&soon);
-  if(much)p.push(depth(fall)+(snow?(wetNow&&fall>=.1?' more':''):' of snow mixed in')+(past?` by ${clock(end)}`:''));
-  if(tail&&!past)p.push(peak?`H${peak}, done by about ${clock(n.z)}`:`Done by about ${clock(n.z)}`);else if(peak)p.push('H'+peak);
-  if(tail&&past)p.push(`Likely still ${snow?'snowing':'raining'} ${much&&!peak?'then':'at '+clock(end)}, when the forecast ends`);say(head,p.length?p.join('. ')+'.':'')}
+  if(much)p.push(depth(fall)+(snow?(!tail&&fall>=.1?' more':''):' of snow mixed in')+(past?` by ${clock(end)}`:''));
+  if(tail&&!past&&!wetNow&&n.z<=n.b&&z.t-a.t<2*HR)p.push('Should only last an hour or two');else if(tail&&!past)p.push(peak?`H${peak}, done by about ${clock(n.z)}`:`Done by about ${clock(n.z)}`);else if(peak)p.push('H'+peak);
+  if(tail&&past)p.push(`${sure?'Likely still':'Could still be'} ${snow?'snowing':'raining'} ${much&&!peak?'then':'at '+clock(end)}, when the forecast ends`);say(head,p.length?p.join('. ')+'.':'')}
 
 /* ---------- the next 45 minutes: live radar around this spot, moved the way it has been moving ----------
    Checked on 14 past storms: right about rain or no rain 45 minutes out about 8 times in 10, and the start was within 10 minutes 7 times in 10.
