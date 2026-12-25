@@ -155,7 +155,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=31.4;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=31.5;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -321,11 +321,11 @@ function depth(v){if(si()){const c=v*2.54;return c<.25?'A dusting at most':c<1?'
 function snowfall(a,b,cap){const now=Date.now();if(!data.sn?.length)return null;return data.sn.reduce((x,k)=>{const e=k.s+k.n*HR;return e>a&&k.s<b&&e>now?x+k.v/25.4*Math.max(0,(Math.min(e,cap)-Math.max(now,k.s))/(k.n*HR)):x},0)}
 /* The hourly chances come from one airport and miss snow bands off the Great Lakes. When the National Weather Service itself expects real snow (a quarter inch or more in 6 hours, chance 40% or better), that hour counts as snow. */
 const during=(L,t)=>(L||[]).find(b=>t>=b.s&&t<b.s+b.n*HR),flakes=t=>{const b=during(data.sn,t);return!!b&&b.v/25.4/b.n*6>=.25&&(during(data.pop,t)?.v||0)>=40};
-/* Today only, up to midnight, and never worded as a promise. Later days are on the 14 days page. */
-function timing(){const now=Date.now(),T=hrs.filter(h=>dkey(h.t)===dkey(now));if(!T.length){$('when').textContent=$('wsub').textContent='';return}
-  const end=T.at(-1).t+HR,wet=h=>h.p!=null?h.p>=30||flakes(h.t):h.v>=.005,i=T.findIndex(wet),R=nearby(),here=R&&(R.wet||R.start!=null),say=(a,b)=>{if($('when').textContent!==a)$('when').textContent=a;$('wsub').textContent=b};
+/* Today only, up to midnight. From 6 PM on it's tonight, up to 6 AM, so rain at 1 AM isn't a surprise at bedtime. Never worded as a promise. Later days are on the 14 days page. */
+function timing(){const now=Date.now(),at=t=>+new Date(t).show('en-US',{timeZone:data.tz,hour:'2-digit',hourCycle:'h23'}).slice(0,2),night=at(now)>=18,six=night?hrs.findIndex(h=>at(h.t)===6):-1,T=night?hrs.slice(0,six<0?undefined:six):hrs.filter(h=>dkey(h.t)===dkey(now));if(!T.length){$('when').textContent=$('wsub').textContent='';return}
+  const end=T.at(-1).t+HR,wet=h=>h.p!=null?h.p>=30||flakes(h.t):h.v>=.005,i=T.findIndex(wet),R=nearby(),here=R&&(R.wet||R.start!=null),bare=x=>x.replace(/ (?:Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day/g,''),say=(a,b)=>{a=bare(a);if($('when').textContent!==a)$('when').textContent=a;$('wsub').textContent=bare(b)};   // every time here is within hours, so no weekday
   if(i<0){const cold=T.some(h=>h.snow),kind=cold?'rain or snow':'rain',stray=T.some(h=>h.p>=15||h.v>=.005);
-    say(here?`No more ${kind} likely after that today`:`No ${kind} likely the rest of today`,stray?`A stray ${cold?'shower or flurry':'shower'} is possible.`:'');return}
+    say(here?`No more ${kind} likely after that ${night?'tonight':'today'}`:`No ${kind} likely ${night?'tonight':'the rest of today'}`,stray?`A stray ${cold?'shower or flurry':'shower'} is possible.`:'');return}
   let j=i;for(let k=i;k<T.length&&k-j<=6;k++)if(wet(T[k]))j=k;                                  // gaps of 6 hours or less are one rain
   const first=T.slice(i,j+1),snow=first.filter(h=>h.snow||flakes(h.t)).length>first.length/2;if(snow)while(j+1<T.length&&flakes(T[j+1].t))j++;
   const ev=T.slice(i,j+1),a=ev[0],z=ev.at(-1),w=snow?'Snow':'Rain',all=load('rain.say',{}),k=pid(),old=all[k]||{},n={};
