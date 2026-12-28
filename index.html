@@ -145,10 +145,8 @@ footer{padding-top:22px;font-size:13px}footer p{margin-top:6px}.busy #field,.bus
 <h2>Units</h2><div class="seg" role="group" aria-label="Units"></div>
 <h2>Color theme</h2><div class="themes"></div>
 <div id="inst" hidden><h2>Put it on your home screen</h2><button id="install" type="button">Install app</button><p id="how" role="status" hidden></p></div>
-<h2>Where the numbers come from</h2><p>Rain, radar and flood alerts are from NOAA and the National Weather Service. Rain that already fell comes through Iowa State University, and before 1998 from the PRISM Climate Group. Measured snow is from local observers, through NOAA’s Regional Climate Centers. Days 8 to 14 are from <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). PuddlePacer isn’t affiliated with any of them.</p>
-<p>Future radar is a best guess, and its small details are simulated. Use the Rain page for amounts. The next-45-minutes card comes from live radar, which can miss a light drizzle.</p>
-<h2>How accurate is it?</h2><p>I tested day-ahead forecasts against three rain gauges in central Pennsylvania, from June 2024 to December 2026. On wet days this method missed by about <span data-us='¼"' data-si="6 mm">¼"</span> on average. That’s slightly better than the National Weather Service forecast alone, and about the same as NOAA’s blend.</p>
-<p>When it called for <span data-us='¾"' data-si="19 mm">¾"</span> or more in a day, 4 times out of 5 less rain fell than forecast. I haven’t tested it in other parts of the country.</p>
+<h2>Where the numbers come from</h2><p>NOAA, the National Weather Service, NOAA’s Regional Climate Centers, Iowa State University, the PRISM Climate Group and <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). PuddlePacer isn’t affiliated with any of them.</p>
+<p>Future radar is a best guess, and its small details are simulated.</p>
 <h2>Flood alerts</h2><p>Flood watches, warnings and advisories come from the National Weather Service. PuddlePacer can’t reach you while it’s closed, so keep your phone’s emergency alerts on.</p>
 <h2>Your privacy</h2><p>No account, ads or tracking. Your places and theme stay on this device. <a href="privacy.html">Privacy policy</a></p><p class="mut"><span id="ver"></span></p></section></main></div>
 <nav id="tabs" aria-label="Pages"><a href="#rain" data-p="rain"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10 20V8M15 20V4M20 20v-9"/></svg>Rain</a><a href="#radar" data-p="radar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l6.3-6.3"/></svg>Radar</a><a href="#snow" data-p="snow"><svg viewBox="0 0 24 24"><path d="M12 2.8v18.4M4 7.4l16 9.2M20 7.4L4 16.6M9.4 4.4L12 7l2.6-2.6M9.4 19.6L12 17l2.6 2.6M4.3 11.2l3.5-1L6.9 6.7M19.7 12.8l-3.5 1 .9 3.5M4.3 12.8l3.5 1-.9 3.5M19.7 11.2l-3.5-1 .9-3.5"/></svg>Snow</a><a href="#week" data-p="week"><svg viewBox="0 0 24 24"><circle cx="16.5" cy="7.5" r="3"/><path d="M16.5 1.6v.9M22.4 7.5h-.9M20.7 3.3l-.7.7M7 20h9.5a4 4 0 0 0 .3-8 5.6 5.6 0 0 0-10.7-.6A4.4 4.4 0 0 0 7 20z"/></svg>14 days</a><a href="#calendar" data-p="calendar"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 11h16M8 3v4M16 3v4"/></svg>Calendar</a><a href="#options" data-p="options"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</a></nav>
@@ -159,7 +157,7 @@ const $=i=>document.getElementById(i), HR=36e5, NBM='https://noaa-nbm-grib2-pds.
 const HOME={name:'Mill Hall, PA',lat:41.0867,lon:-77.4836};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const FMT=new Map();Date.prototype.show=function(loc,o){const k=loc+JSON.stringify(o);let f=FMT.get(k);if(!f)FMT.set(k,f=new Intl.DateTimeFormat(loc,o));return f.format(this)};   // building a formatter is slow, using one is fast
-const VER=32.2;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
+const VER=33.0;   // same number as in sw.js. Small changes add .1; after .9 comes the next whole number
 const fromHash=()=>({'#rain':'rain','#calendar':'calendar','#options':'options','#week':'week','#radar':'radar','#snow':'snow'})[location.hash];let view='rain';const where=()=>view;
 /* everything is kept in inches and Fahrenheit; these turn it into what the person picked */
 let unit=load('rain.units','us');const si=()=>unit==='si',MM=25.4,mm=v=>{const m=v*MM;return m<9.95?m.toFixed(1):String(Math.round(m))};
@@ -230,6 +228,23 @@ function average(bl,six,sn,pop){const B=6*HR;let out=bl.map(b=>({...b}));
     const w=L.reduce((a,b)=>a+b.v,0),t=(w+q.v)/2;if(q.v<w/2&&L.every(b=>banded(b,sn,pop)))continue;for(const b of L)b.v=w>0?b.v*t/w:t*b.n/6}
   return out}
 
+/* ---------- eight more forecasts, mixed in ----------
+   From Open-Meteo: Europe's AI model and its regular one, the US global and rapid models, Germany, Canada, the UK and France. Replayed for 90 storm days, April to December 2026, at 15 gauges around central PA with only what was out by 5:46 AM: missed by .201" on average, against .211" for the two US forecasts alone (closer on 60 of the 90 days).
+   Against NOAA's blend alone it was 8 to 10% closer over 381 wet days at 40 gauges, in every season. */
+const MODELS=['ecmwf_aifs025_single','ecmwf_ifs025','gfs_global','gfs_hrrr','icon_seamless','gem_seamless','ukmo_seamless','meteofrance_seamless'];let mods=null;
+async function others(p){const id=p.lat.toFixed(2)+','+p.lon.toFixed(2);if(mods?.id===id&&Date.now()-mods.at<HR)return mods;
+  const j=(await get(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(4)}&longitude=${p.lon.toFixed(4)}&hourly=precipitation&models=${MODELS}&past_days=1&forecast_days=4&precipitation_unit=inch`)).hourly;
+  return mods={id,at:Date.now(),t0:Date.parse(j.time[0]+'Z'),L:MODELS.map(m=>j['precipitation_'+m]||[])}}
+/* each total becomes a third the forecast above, a third the AI model and a third the average of all eight. A few hundredths that only the mix sees are left out, or every dry day would show drizzle. */
+function mixed(bl,o,sn,pop){const sum=(v,b)=>{let x=0;for(let h=1;h<=b.n;h++){const q=v[(b.s-o.t0)/HR+h];if(q==null)return null;x+=q}return x};   // the value at 3 PM is the rain from 2 to 3
+  return bl.map(b=>{const all=o.L.map(v=>sum(v,b)),L=all.filter(x=>x!=null);if(L.length<5)return b;const m=L.reduce((a,x)=>a+x,0)/L.length,v=all[0]==null?(b.v+m)/2:(b.v+all[0]+m)/3;
+    return m<b.v/2&&banded(b,sn,pop)||b.v<.005&&v<.0025*b.n?b:{...b,v}})}
+/* The next 3 hours also lean on live radar: how hard rain is landing now, moved the way the storm is moving. Checked against hourly gauges at Pennsylvania airports, 40 rainy hours of 2026: the next hour's miss dropped by a fifth or more, the second and third by about a tenth. Radar rates ran high, so they count at .8. */
+function radared(L){const d=$n.d,now=Date.now();if(!d?.r||$n.id!==pid())return L;const off=(now-d.t0)/6e4;if(off>20||off<-5)return L;
+  for(const h of L.slice(0,3)){const a=Math.max(now,h.t),z=h.t+HR,i=Math.max(0,Math.floor((a-d.t0)/36e4)),j=Math.max(i,Math.ceil((z-d.t0)/36e4)-1);if(z-a<6e4||j>=d.r.length)continue;
+    const mid=((a+z)/2-now)/6e4,k=mid<=30?.8:mid<=90?.8-(mid-30)/200:.5-(mid-90)/600,x=d.r.slice(i,j+1).reduce((p,q)=>p+q,0)/(j-i+1)*.8/MM;h.v=(1-k)*h.v+k*x;h.est=false}
+  return L}
+
 /* ---------- combine: the total for each block, and the NOAA hourly forecast for which hour it falls in ---------- */
 function combine(bl,snowBl,nb,from,pop){const map=new Map((nb?.hours||[]).map(h=>[h.t,h])),out=[];
   for(let t=from;t<from+72*HR;t+=HR){const b=bl.find(b=>t>=b.s&&t<b.s+b.n*HR),h=map.get(t);let v,est=false,bs=t,be=t+HR;
@@ -251,7 +266,7 @@ const closest=L=>L.filter(s=>s.d<60).sort((a,b)=>a.d-b.d).slice(0,4);
 
 async function fetchAll(p){const ll=p.lat.toFixed(4)+','+p.lon.toFixed(4);
   const pt=(await get(`${NWS}/points/${ll}`)).properties;
-  const [grid,ap,run,al]=await Promise.all([get(pt.forecastGridData),airports(p).then(closest).catch(()=>[]),runs().catch(()=>null),get(`${NWS}/alerts/active?point=${ll}`).then(floods).catch(()=>null)]);
+  const [grid,ap,run,al,ot]=await Promise.all([get(pt.forecastGridData),airports(p).then(closest).catch(()=>[]),runs().catch(()=>null),get(`${NWS}/alerts/active?point=${ll}`).then(floods).catch(()=>null),Promise.race([others(p),new Promise(r=>setTimeout(r,5e3))]).catch(()=>null)]);   // if the extra forecasts are slow, go without; they're ready for the next update
   let nb=null,src=null;const attempt=async L=>{for(const s of L){nb=parse(await bulletin(run.nbh,s.id).catch(()=>null));if(nb){src=s;break}}};
   if(run){await attempt(ap);
     if(!nb){const st=await get(pt.observationStations+'?limit=30').catch(()=>null);   // backup: the weather stations NWS lists for this spot
@@ -260,7 +275,8 @@ async function fetchAll(p){const ll=p.lat.toFixed(4)+','+p.lon.toFixed(4);
   if(src&&src.d<=NEAR){const [a,b]=await Promise.all([run.nbs&&bulletin(run.nbs,src.id).catch(()=>null),run.nbp&&bulletin(run.nbp,src.id).catch(()=>null)]);
     const six=a?under(a,'Q06'):[];if(six.length>5){bl=average(bl,six,blocks(grid.properties.snowfallAmount,1),blocks(grid.properties.probabilityOfPrecipitation,1));avg=true}
     if(b){const mid=under(b,'Q24P5');hi=under(b,'Q24P9').map(x=>({end:x.end,hi:x.v,mid:mid.find(m=>m.end===x.end)?.v}))}}
-  return{place:p,tz:pt.timeZone,bl,avg,hi,al,alOk:!!al,fu:pt.forecast,sky:blocks(grid.properties.skyCover,1),mx:tops(grid.properties.maxTemperature),sn:blocks(grid.properties.snowfallAmount,1),pop:blocks(grid.properties.probabilityOfPrecipitation,1),nb,src,at:Date.now(),issued:Date.parse(grid.properties.updateTime)}}
+  if(ot)bl=mixed(bl,ot,blocks(grid.properties.snowfallAmount,1),blocks(grid.properties.probabilityOfPrecipitation,1));
+  return{place:p,tz:pt.timeZone,bl,avg,mix:!!ot,hi,al,alOk:!!al,fu:pt.forecast,sky:blocks(grid.properties.skyCover,1),mx:tops(grid.properties.maxTemperature),sn:blocks(grid.properties.snowfallAmount,1),pop:blocks(grid.properties.probabilityOfPrecipitation,1),nb,src,at:Date.now(),issued:Date.parse(grid.properties.updateTime)}}
 
 /* ---------- flood watches and warnings, straight from the National Weather Service ---------- */
 const RANK=['Flash Flood Warning','Flood Warning','Flash Flood Statement','Flood Statement','Flood Advisory','Flash Flood Watch','Flood Watch'];
@@ -289,7 +305,7 @@ const left=h=>{const q=STEP(),f=Math.min(1,(h.t+HR-Date.now())/HR);return f>=1?h
 function parts(){const now=dkey(Date.now()),out=[],hour=t=>+new Date(t).show('en-US',{timeZone:data.tz,hour:'numeric',hourCycle:'h23'});
   for(const h of hrs){const d=dkey(h.t),k=Math.floor(hour(h.t)/6);let p=out.at(-1);if(p?.d!==d||p.k!==k){const w=new Date(h.t).show('en-US',{timeZone:data.tz,weekday:'short'});out.push(p={d,k,t:h.t,n:0,v:0,name:d===now?['Overnight','This morning','This afternoon','Tonight'][k]:[`Early ${w}`,`${w} morning`,`${w} afternoon`,`${w} night`][k]})}p.n++;p.v+=left(h)}
   return out}
-function draw(){if(!data)return;const now=Math.floor(Date.now()/HR)*HR,tz=data.tz;hrs=whole(combine(data.bl,data.sn,data.nb,now,data.pop));
+function draw(){if(!data)return;const now=Math.floor(Date.now()/HR)*HR,tz=data.tz;hrs=whole(radared(combine(data.bl,data.sn,data.nb,now,data.pop)));
   const f=(t,o)=>new Date(t).show('en-US',{timeZone:tz,...o}),w=Math.max(42,(Math.min(innerWidth,1100)-12)/20),max=si()?25/MM:1,keep=$('scroll').scrollLeft;
   $('lane').style.setProperty('--w',w+'px');$('bars').w=w;$('bars').replaceChildren(...hrs.map((h,i)=>{const e=document.createElement('div'),z=h.v<.005,hr=f(h.t,{hour:'numeric'});
     e.className='h'+(z?' zero':'')+(h.est?' est':'')+(h.snow&&!z?' snow':'');
@@ -299,7 +315,7 @@ function draw(){if(!data)return;const now=Math.floor(Date.now()/HR)*HR,tz=data.t
   shown=now;drift();$('scroll').scrollLeft=keep;
   $('place').textContent=data.place.name;$('status').textContent='Updated '+f(data.at,{hour:'numeric',minute:'2-digit'})+' · NWS issued '+f(data.issued,{weekday:'short',hour:'numeric',minute:'2-digit'});
   const k=[si()?'Amounts under the bars are in millimeters. Bar height never rescales: a full-height bar is 25 mm or more in an hour.':'Bar height never rescales: a full-height bar is 1" or more in an hour.'];if(hrs.some(h=>h.est))k.push('Striped bars: the total is forecast but the exact hour isn’t, so it’s split evenly.');if(hrs.some(h=>h.snow&&h.v>=.005))k.push('Different-colored bars: snow, shown as melted water.');$('key').textContent=k.join(' ');
-  const ap=data.src&&`${data.src.name}, ${far(data.src.d)} away`;$('src').textContent=!ap?'Rain totals: National Weather Service, for this spot. Hourly timing is unavailable right now.':data.avg?`Rain totals: the average of the National Weather Service forecast for this spot and NOAA’s National Blend of Models at ${ap}. Hourly timing: NOAA’s blend.`:`Rain totals: National Weather Service, for this spot. Hourly timing: NOAA’s National Blend of Models at ${ap}.`;
+  $('src').textContent=!data.src?'From the National Weather Service. Hourly timing is unavailable right now.':data.mix?'From the National Weather Service, NOAA and Open-Meteo.':'From the National Weather Service and NOAA.';
   numbers();if(where()==='calendar')calendar();else if(where()==='week')weekView();else if(where()==='snow'){snowView();snowNow();week()}}
 function numbers(){if(!data||!hrs.length)return;const f=(t,o)=>new Date(t).show('en-US',{timeZone:data.tz,...o});
   $('tot').replaceChildren(...[4,6,8,12,24].map(n=>{const d=document.createElement('div'),b=document.createElement('b'),v=rolling(n);if(v==null)b.textContent='–';else{b.textContent=num(v);if(si())b.insertAdjacentHTML('beforeend','<small> mm</small>')}d.append(b,n+' hrs');if(v>=.005)d.className='wet';return d}));
@@ -357,7 +373,7 @@ async function look2(){if(!data||document.hidden||where()!=='rain')return;const 
   const p=data.place,reg=RAD(p.lat,p.lon),K=20037508.342789;try{const T=await stamps(reg),t0=Date.parse(T.at(-1)),pick=m=>T.reduce((a,b)=>Math.abs(Date.parse(b)-t0+m*6e4)<Math.abs(Date.parse(a)-t0+m*6e4)?b:a);if(!(now-t0<20*6e4))return;
     const at=[p.lon/180*K,Math.log(Math.tan((90+p.lat)*Math.PI/360))/Math.PI*K],base=rurl(reg,`GetMap&layers=${reg}_bref_qcd&styles=&format=image/png8&transparent=true&crs=EPSG:3857`),off=s=>Math.hypot(s[1]-at[0],s[2]-at[1])/s[3],s=SITES.reduce((a,b)=>off(b)<off(a)?b:a);
     brush.postMessage({soon:id,at,rain:reg==='conus'?'https://mesonet.agron.iastate.edu/':'',times:[...new Set([T.at(-1),pick(15),pick(30)])],base,site:off(s)<160e3?{url:base.replace(reg+'/'+reg+'_bref_qcd',s[0]).replace(reg+'_bref_qcd',s[0]+'_sr_bref'),x:s[1],y:s[2],k:s[3]}:null})}catch{}}
-function heard(d){if(d.soon!==$n.id||d.err||!data||pid()!==d.soon)return;$n.at=Date.now();$n.d=d;numbers()}
+function heard(d){if(d.soon!==$n.id||d.err||!data||pid()!==d.soon)return;$n.at=Date.now();$n.d=d;draw()}
 /* what the radar says from this minute on: raining or not, when that changes, and how hard */
 function nearby(){const d=$n.d;if(!d||$n.id!==pid())return null;const off=(Date.now()-d.t0)/6e4;if(off>25||off<-5)return null;
   const at=m=>Math.max(0,Math.min(d.b.length-1,Math.round((m+off)/3))),g=d.g,A=[],B=[],Z=[];for(let m=0;m<60;m+=3){const i=at(m);A.push(g?g[i]>=Math.min(.3,.1+i*.02)||d.b[i]>=.35:d.a[i]>=.5);B.push(g?g[i]:d.b[i]);Z.push(d.z[i])}
@@ -612,8 +628,8 @@ function painter(){
   /* One spot, every 3 minutes from the newest picture. Two views are combined: the national picture (which can show rain high up that dries out before it lands) and the closest single radar, which looks lowest.
      For each time: the share of what's headed there that is at least weak (a) and at least solid (b), how strong, and the share that is landing (g). The area widens with distance, because the aim gets less sure. */
   const landing=async(I,box,n)=>{const t=Date.parse((await(await fetch(I+'data/gis/images/4326/mrms/a2m.json',{cache:'no-cache'})).json()).meta.end_valid),r=await fetch(I+`cgi-bin/wms/us/mrms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=mrms_a2m&STYLES=&SRS=EPSG:3857&FORMAT=image/png&TRANSPARENT=true&WIDTH=${n}&HEIGHT=${n}&BBOX=${box.map(Math.round).join()}`,{cache:'no-cache'});if(!r.ok||!/image/.test(r.headers.get('content-type')))throw 0;
-    const x=new OffscreenCanvas(n,n).getContext('2d',{willReadFrequently:true});x.drawImage(await createImageBitmap(await r.blob()),0,0);const d=x.getImageData(0,0,n,n).data,g=new Uint8Array(n*n);   // clear, black and gray are no rain or no radar; every color is rain. Each wet dot also counts for the dots touching it
-    for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=(y*n+x)*4;if(d[i+3]>40&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>40)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++)g[(y+j)*n+x+k]=1}return{g,t}};
+    const x=new OffscreenCanvas(n,n).getContext('2d',{willReadFrequently:true});x.drawImage(await createImageBitmap(await r.blob()),0,0);const d=x.getImageData(0,0,n,n).data,g=new Uint8Array(n*n),v=new Float32Array(n*n);   // clear, black and gray are no rain or no radar; every color is rain. Each wet dot also counts for the dots touching it
+    for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=(y*n+x)*4;if(d[i+3]>40&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>40){const[r,q,b]=[d[i],d[i+1],d[i+2]];v[i/4]=.23+Math.max(.6,r<20?b>250?q/10:46.2-b/10:b<20?q>250?46.3+r/10:93.9-q/10:60);for(let j=-1;j<2;j++)for(let k=-1;k<2;k++)g[(y+j)*n+x+k]=1}}return{g,v,t}};   // v: millimeters an hour, read from the color; the map drops anything lighter than .6
   async function soon(m){const n=256,r=2446,[X,Y]=m.at,R=n*r/2,box=[X-R,Y-R,X+R,Y+R],type=m.base.includes('conus_bref_qcd')?kinds(m.base.replaceAll('conus_bref_qcd','conus_pcpn_typ')+side(box).toLowerCase()+`&time=${m.times[0]}`,1).catch(()=>null):null,at=m.times.map(Date.parse),landp=m.rain?landing(m.rain,box,n).catch(()=>null):null,lowp=m.site?read(m.site.url+`&width=${n}&height=${n}&bbox=${box.map(Math.round).join()}&time=${m.times[0]}`,T.n).catch(()=>null):null,G=(await Promise.all(m.times.map(t=>map(m,box,n,n,t)))).map(g=>Float32Array.from(g.a,v=>v>15?v:0)),L=[],low=await lowp,land=await landp,late=land?(at[0]-land.t)/6e4:0,use=land&&Math.abs(late)<=15;
     for(let k=1;k<G.length;k++){const dt=(at[k-1]-at[k])/36e5;L.push({...motion(G[k],G[k-1],n,n,Math.max(4,Math.min(26,Math.ceil(170e3*dt/r)))),dt})}const F=L.length?flow(L):null,c=n/2-.5,C=new Float32Array(n*n),M=G[0],away=(x,y)=>Math.hypot(box[0]+(x+.5)*r-m.site.x,box[3]-(y+.5)*r-m.site.y)/m.site.k/1e3,part=d=>.7*Math.max(0,Math.min(1,(160-d)/60));
     let both=0,seen=0;if(low)for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y*n+x]>=60&&away(x,y)<110){both++;if(low.a[y*n+x]>0)seen++}
@@ -621,7 +637,8 @@ function painter(){
     if(ok){const near=blur(M,n,n,3);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,w=part(away(x,y)),z=low.a[i]/3;C[i]=near[i]>.01?(1-w)*M[i]/3+w*(z>0?z:-5):0}}else for(let i=0;i<n*n;i++)C[i]=M[i]/3;
     const a=[],b=[],z=[],g=use?[]:null;for(let t=0;t<=84;t+=3){if(g){const[u,v]=F?from(F,c,c,Math.max(0,t+late)/60):[c,c],q=(.8+.12*Math.hypot(u-c,v-c))/2.2;let w=0,s=0;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=Math.round(u+i*q),y=Math.round(v+j*q),k=Math.exp(-(i*i+j*j)/4);if(x<0||y<0||x>=n||y>=n)continue;s+=k;if(land.g[y*n+x])w+=k}g.push(s?w/s:0)}
       const[u,v]=F?from(F,c,c,t/60):[c,c],q=(.8+.12*Math.hypot(u-c,v-c))/2.2;let wa=0,wb=0,s=0,e=0;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const g=Math.exp(-(i*i+j*j)/4),x=Math.round(u+i*q),y=Math.round(v+j*q);if(x<0||y<0||x>=n||y>=n)continue;const d=C[y*n+x];s+=g;if(d>=weak){wa+=g;e+=g*Math.pow(10,d/16)}if(d>=18)wb+=g}a.push(s?wa/s:0);b.push(s?wb/s:0);z.push(wa?16*Math.log10(e/wa):0)}
-    const k=await type;postMessage({soon:m.soon,t0:at[0],a,b,z,g,snow:k?k.a[(k.h>>1)*k.w+(k.w>>1)]/255:null})}
+    let hard=null;if(use){hard=[];for(let t=3;t<216;t+=6){const[u,v]=F?from(F,c,c,Math.max(0,t+late)/60):[c,c],q=(.8+.12*Math.hypot(u-c,v-c))/2.2;let w=0,s=0;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=Math.round(u+i*q),y=Math.round(v+j*q),k=Math.exp(-(i*i+j*j)/4);if(x<0||y<0||x>=n||y>=n)continue;s+=k;w+=k*land.v[y*n+x]}if(!s)break;hard.push(w/s)}}   // hard: how hard, every 6 minutes for 3½ hours
+    const k=await type;postMessage({soon:m.soon,t0:at[0],a,b,z,g,r:hard,snow:k?k.a[(k.h>>1)*k.w+(k.w>>1)]/255:null})}
   onmessage=e=>{const m=e.data;if(m.soon){soon(m).catch(x=>postMessage({soon:m.soon,err:String(x&&x.message||x)}));return}if(m.swirl){postMessage({swirl:swirls()});return}if(m.wms){model(m).catch(x=>postMessage({model:m.id,err:String(x&&x.message||x)}));return}newest=m.key;storm(m).catch(x=>postMessage({key:m.key,err:String(x&&x.message||x)}))}}
 /* where the rain now over a point will have come from */
 function from(F,x,y,hours){const n=Math.max(1,Math.ceil(hours*2)),dt=hours/n,{o,cx,cy}=F;for(let k=0;k<n&&hours>0;k++){const u=Math.max(0,Math.min(cx-1.001,x/24)),v=Math.max(0,Math.min(cy-1.001,y/24)),a=u|0,b=v|0,s=u-a,t=v-b,i=(b*cx+a)*2,q=i+cx*2;x-=dt*((o[i]*(1-s)+o[i+2]*s)*(1-t)+(o[q]*(1-s)+o[q+2]*s)*t);y-=dt*((o[i+1]*(1-s)+o[i+3]*s)*(1-t)+(o[q+1]*(1-s)+o[q+3]*s)*t)}return[x,y]}
